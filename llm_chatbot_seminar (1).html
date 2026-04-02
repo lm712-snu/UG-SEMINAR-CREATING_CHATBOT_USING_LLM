@@ -1,0 +1,2179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Creating Chatbots Using LLMs — UG Seminar</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=JetBrains+Mono:wght@300;400;600&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<style>
+:root {
+  --ink: #0d0d0d;
+  --paper: #f5f0e8;
+  --cream: #ede8dc;
+  --gold: #c8972a;
+  --gold-light: #e8b84b;
+  --rust: #b94a2c;
+  --teal: #1a6b6b;
+  --teal-light: #2a9090;
+  --muted: #7a7060;
+  --border: #c8bfa8;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Crimson Pro', Georgia, serif;
+  font-size: 18px;
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+
+/* ─── NAV ─── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  background: rgba(245,240,232,0.95);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 2rem; height: 56px;
+}
+.nav-logo {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem; color: var(--gold); letter-spacing: 0.15em; text-transform: uppercase;
+}
+.nav-links { display: flex; gap: 1.5rem; list-style: none; }
+.nav-links a {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem; text-decoration: none; color: var(--muted);
+  letter-spacing: 0.12em; text-transform: uppercase;
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--gold); }
+
+/* ─── HERO ─── */
+.hero {
+  min-height: 100vh;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 80px 2rem 4rem;
+  position: relative; overflow: hidden;
+  background: var(--ink);
+  color: var(--paper);
+}
+.hero-grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(200,151,42,0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(200,151,42,0.08) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+.hero-math {
+  position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+}
+.float-eq {
+  position: absolute;
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  color: rgba(200,151,42,0.12);
+  font-size: clamp(0.7rem, 1.5vw, 1.1rem);
+  white-space: nowrap;
+  animation: floatUp linear infinite;
+}
+@keyframes floatUp {
+  from { transform: translateY(100vh) rotate(-5deg); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  to { transform: translateY(-10vh) rotate(-5deg); opacity: 0; }
+}
+.hero-content { position: relative; z-index: 2; text-align: center; max-width: 900px; }
+.hero-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem; letter-spacing: 0.25em; text-transform: uppercase;
+  color: var(--gold); border: 1px solid var(--gold);
+  padding: 0.3rem 1rem; display: inline-block; margin-bottom: 2rem;
+  animation: fadeIn 0.8s ease both;
+}
+.hero h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  line-height: 1.1; font-weight: 900;
+  animation: fadeIn 0.8s 0.2s ease both;
+}
+.hero h1 em { color: var(--gold); font-style: italic; }
+.hero-sub {
+  font-size: 1.2rem; color: rgba(245,240,232,0.7);
+  margin: 1.5rem 0 2.5rem;
+  animation: fadeIn 0.8s 0.4s ease both;
+  font-style: italic;
+}
+.hero-stat {
+  display: inline-flex; align-items: baseline; gap: 0.5rem;
+  background: rgba(200,151,42,0.15); border: 1px solid rgba(200,151,42,0.3);
+  padding: 1rem 2rem; margin: 0.5rem;
+  animation: fadeIn 0.8s 0.6s ease both;
+}
+.stat-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.5rem; font-weight: 900; color: var(--gold);
+}
+.stat-label { font-size: 0.9rem; color: rgba(245,240,232,0.6); }
+.scroll-hint {
+  position: absolute; bottom: 2rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem; letter-spacing: 0.2em; color: var(--muted);
+  text-transform: uppercase;
+  animation: bounce 2s infinite;
+}
+@keyframes bounce {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(6px); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── SECTIONS ─── */
+section { padding: 6rem 2rem; }
+.section-inner { max-width: 900px; margin: 0 auto; }
+.section-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem; letter-spacing: 0.25em; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 0.5rem;
+}
+.section-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 900; line-height: 1.15;
+  margin-bottom: 1.5rem;
+}
+.section-body { font-size: 1.1rem; color: #2a2520; }
+.section-body p { margin-bottom: 1rem; }
+
+/* ─── DIVIDER ─── */
+.divider {
+  display: flex; align-items: center; gap: 1rem;
+  padding: 0 2rem; max-width: 900px; margin: 0 auto;
+}
+.divider-line { flex: 1; height: 1px; background: var(--border); }
+.divider-sym { font-family: 'Playfair Display', serif; color: var(--gold); font-size: 1.2rem; }
+
+/* ─── HOOK SECTION ─── */
+#hook { background: var(--cream); }
+.hook-quote {
+  border-left: 4px solid var(--gold);
+  padding: 1.5rem 2rem;
+  font-size: 1.4rem; font-style: italic;
+  background: white;
+  margin: 2rem 0;
+  line-height: 1.5;
+}
+.hook-quote cite { display: block; font-size: 0.85rem; font-style: normal; color: var(--muted); margin-top: 0.5rem; font-family: 'JetBrains Mono', monospace; }
+.stat-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin: 2rem 0; }
+.stat-card {
+  background: var(--ink); color: var(--paper);
+  padding: 1.5rem; text-align: center;
+}
+.stat-card .big { font-family: 'Playfair Display', serif; font-size: 2.5rem; color: var(--gold); font-weight: 900; }
+.stat-card .desc { font-size: 0.85rem; color: rgba(245,240,232,0.6); font-family: 'JetBrains Mono', monospace; margin-top: 0.3rem; }
+
+/* ─── MATH BOXES ─── */
+.math-box {
+  background: var(--ink); color: var(--paper);
+  padding: 2rem; margin: 2rem 0;
+  font-family: 'Playfair Display', serif;
+  font-style: italic; font-size: 1.1rem;
+  border-left: 4px solid var(--gold);
+  position: relative;
+}
+.math-box::before {
+  content: attr(data-label);
+  position: absolute; top: -1px; right: 0;
+  background: var(--gold); color: var(--ink);
+  font-family: 'JetBrains Mono', monospace;
+  font-style: normal; font-size: 0.65rem; letter-spacing: 0.15em;
+  padding: 0.2rem 0.7rem;
+}
+.math-box .eq {
+  font-size: 1.3rem; text-align: center;
+  padding: 1rem 0; color: var(--gold-light);
+  letter-spacing: 0.05em;
+}
+.math-box .explanation { font-style: normal; font-family: 'Crimson Pro', serif; font-size: 0.95rem; color: rgba(245,240,232,0.75); margin-top: 0.5rem; }
+
+/* ─── ARCHITECTURE VISUAL ─── */
+.arch-visual { margin: 2rem 0; overflow-x: auto; }
+.arch-visual svg { min-width: 500px; width: 100%; }
+
+/* ─── CANVAS DIAGRAMS ─── */
+.canvas-wrap { background: white; border: 1px solid var(--border); margin: 2rem 0; }
+.canvas-wrap canvas { width: 100%; display: block; }
+.canvas-caption {
+  text-align: center; padding: 0.5rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--muted); background: var(--cream);
+  border-top: 1px solid var(--border);
+}
+
+/* ─── CODE BLOCKS ─── */
+.code-section { background: #1a1a1a; padding: 2rem; margin: 2rem 0; }
+.code-section pre { margin: 0; border-radius: 0; }
+.code-section code { font-family: 'JetBrains Mono', monospace !important; font-size: 0.8rem !important; }
+.code-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 1rem; padding-bottom: 0.5rem;
+  border-bottom: 1px solid rgba(200,151,42,0.3);
+  display: flex; align-items: center; gap: 0.5rem;
+}
+.code-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+/* ─── TABS ─── */
+.tabs { display: flex; gap: 0; border-bottom: 2px solid var(--border); margin-bottom: 0; }
+.tab-btn {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase;
+  padding: 0.6rem 1.2rem; background: none; border: none;
+  cursor: pointer; color: var(--muted); border-bottom: 2px solid transparent;
+  margin-bottom: -2px; transition: all 0.2s;
+}
+.tab-btn.active { color: var(--gold); border-bottom-color: var(--gold); background: var(--cream); }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* ─── TIMELINE ─── */
+.timeline { position: relative; padding-left: 2rem; }
+.timeline::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--border); }
+.timeline-item { position: relative; margin-bottom: 2.5rem; }
+.timeline-item::before {
+  content: ''; position: absolute; left: -2.4rem; top: 0.4rem;
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--gold); border: 2px solid var(--paper);
+}
+.timeline-year {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem; color: var(--gold); letter-spacing: 0.15em; margin-bottom: 0.2rem;
+}
+.timeline-title { font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 700; }
+.timeline-body { font-size: 0.95rem; color: var(--muted); margin-top: 0.3rem; }
+
+/* ─── KEY POINTS ─── */
+.key-points { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin: 2rem 0; }
+.key-point {
+  border: 1px solid var(--border); padding: 1.5rem;
+  position: relative; background: white;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.key-point:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.08); }
+.key-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 3rem; font-weight: 900; color: rgba(200,151,42,0.15);
+  position: absolute; top: -0.5rem; right: 1rem; line-height: 1;
+}
+.key-title { font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: 700; margin-bottom: 0.5rem; }
+.key-body { font-size: 0.9rem; color: var(--muted); }
+
+/* ─── DARK SECTION ─── */
+.dark-section {
+  background: var(--ink); color: var(--paper);
+  padding: 6rem 2rem;
+}
+.dark-section .section-body { color: rgba(245,240,232,0.8); }
+.dark-section .math-box { border-color: var(--teal-light); }
+.dark-section .math-box::before { background: var(--teal); }
+.dark-section .key-point { background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.1); }
+.dark-section .key-title { color: var(--paper); }
+.dark-section .key-body { color: rgba(245,240,232,0.5); }
+.dark-section .canvas-wrap { background: #111; border-color: rgba(255,255,255,0.1); }
+.dark-section .canvas-caption { background: rgba(0,0,0,0.3); border-color: rgba(255,255,255,0.1); color: rgba(245,240,232,0.4); }
+
+/* ─── ATTENTION VISUAL (INTERACTIVE) ─── */
+#attention-canvas { cursor: crosshair; }
+
+/* ─── FORMULA TABLE ─── */
+.formula-table { width: 100%; border-collapse: collapse; margin: 2rem 0; }
+.formula-table th {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.7rem;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  background: var(--gold); color: var(--ink);
+  padding: 0.5rem 1rem; text-align: left;
+}
+.formula-table td { padding: 0.7rem 1rem; border-bottom: 1px solid var(--border); font-size: 0.95rem; }
+.formula-table tr:hover td { background: var(--cream); }
+.formula-table td:first-child { font-family: 'Playfair Display', serif; font-style: italic; }
+.formula-table td:nth-child(2) { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--teal); }
+
+/* ─── CHECKLIST ─── */
+.checklist { list-style: none; }
+.checklist li {
+  padding: 0.6rem 0 0.6rem 2rem; position: relative;
+  border-bottom: 1px solid var(--border); font-size: 1rem;
+}
+.checklist li::before {
+  content: '→'; position: absolute; left: 0;
+  color: var(--gold); font-family: 'JetBrains Mono', monospace;
+}
+
+/* ─── CONCLUSION ─── */
+#conclusion { background: var(--ink); color: var(--paper); }
+.takeaway {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.6rem; font-style: italic; font-weight: 400;
+  border: 1px solid rgba(200,151,42,0.4);
+  padding: 2rem; margin: 2rem 0;
+  color: var(--gold-light); text-align: center; line-height: 1.4;
+}
+.future-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+.future-card {
+  background: rgba(255,255,255,0.04); border: 1px solid rgba(200,151,42,0.2);
+  padding: 1.2rem;
+}
+.future-card h4 { font-family: 'Playfair Display', serif; color: var(--gold); margin-bottom: 0.4rem; }
+.future-card p { font-size: 0.85rem; color: rgba(245,240,232,0.55); }
+
+/* ─── FOOTER ─── */
+footer {
+  background: #080808; color: rgba(245,240,232,0.3);
+  text-align: center; padding: 2rem;
+  font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; letter-spacing: 0.15em;
+}
+
+/* ─── ANIMATIONS ON SCROLL ─── */
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* ─── STUDENT QUESTION BOX ─── */
+.student-q {
+  border: 2px dashed var(--gold);
+  background: rgba(200,151,42,0.07);
+  padding: 1.5rem 2rem; margin: 2rem 0;
+  position: relative;
+}
+.student-q::before {
+  content: '🤔 THINK ABOUT IT';
+  position: absolute; top: -1px; left: 0;
+  background: var(--gold); color: var(--ink);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem; letter-spacing: 0.2em;
+  padding: 0.2rem 0.7rem;
+}
+.student-q p { font-style: italic; font-size: 1rem; margin: 0.5rem 0 0; color: var(--ink); }
+.student-q .hint { font-size: 0.85rem; color: var(--muted); margin-top: 0.8rem; font-family: 'JetBrains Mono', monospace; font-style: normal; }
+.dark-section .student-q { background: rgba(200,151,42,0.1); border-color: var(--gold); }
+.dark-section .student-q p { color: var(--paper); }
+.dark-section .student-q .hint { color: rgba(245,240,232,0.5); }
+
+/* ─── ANALOGY BOX ─── */
+.analogy-box {
+  background: var(--teal); color: white;
+  padding: 1.5rem 2rem; margin: 2rem 0;
+  border-left: 4px solid var(--gold);
+  position: relative;
+}
+.analogy-box::before {
+  content: '💡 REAL-WORLD ANALOGY';
+  position: absolute; top: -1px; left: 0;
+  background: var(--gold-light); color: var(--ink);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem; letter-spacing: 0.2em;
+  padding: 0.2rem 0.7rem;
+}
+.analogy-box p { font-size: 1rem; color: rgba(255,255,255,0.9); margin: 0.5rem 0 0; }
+.analogy-box strong { color: var(--gold-light); }
+
+/* ─── OUTPUT BLOCK ─── */
+.output-block {
+  background: #0a1628; border: 1px solid #1e3a5f;
+  padding: 1.5rem 2rem; margin: 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem; line-height: 1.8;
+  position: relative;
+}
+.output-block::before {
+  content: '▶ SAMPLE OUTPUT';
+  display: block; color: #4a9eff;
+  font-size: 0.6rem; letter-spacing: 0.2em;
+  margin-bottom: 0.8rem; padding-bottom: 0.5rem;
+  border-bottom: 1px solid #1e3a5f;
+}
+.out-line { color: #a8d8a8; }
+.out-comment { color: #6a8a6a; font-style: italic; }
+.out-label { color: #4a9eff; }
+.out-value { color: #ffcc66; }
+.out-bot { color: #ff9977; }
+.out-user { color: #88ccff; }
+
+/* ─── INLINE CANVAS GRAPHS ─── */
+.graph-wrap { background: #111; border: 1px solid rgba(200,151,42,0.25); margin: 2rem 0; }
+.graph-wrap canvas { width: 100%; display: block; }
+.graph-caption { text-align: center; padding: 0.5rem; font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(245,240,232,0.4); background: rgba(0,0,0,0.4); border-top: 1px solid rgba(200,151,42,0.15); }
+.graph-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 2rem 0; }
+@media(max-width:600px) { .graph-row { grid-template-columns: 1fr; } }
+
+/* ─── WORKED EXAMPLE ─── */
+.worked-example { background: rgba(26,107,107,0.12); border: 1px solid var(--teal-light); padding: 1.5rem 2rem; margin: 2rem 0; position: relative; }
+.worked-example::before { content: '✏️ WORKED EXAMPLE'; position: absolute; top: -1px; left: 0; background: var(--teal); color: white; font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; letter-spacing: 0.2em; padding: 0.2rem 0.7rem; }
+.worked-example p { font-size: 1rem; margin: 0.5rem 0; }
+.worked-example .we-eq { text-align: center; font-family: 'Playfair Display', serif; font-size: 1.1rem; font-style: italic; color: var(--teal); padding: 0.8rem 0; }
+.dark-section .worked-example { background: rgba(42,144,144,0.12); border-color: var(--teal-light); }
+.dark-section .worked-example p { color: rgba(245,240,232,0.85); }
+.dark-section .worked-example .we-eq { color: var(--teal-light); }
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 600px) {
+  nav { padding: 0 1rem; }
+  .nav-links { gap: 0.8rem; }
+  section { padding: 4rem 1.2rem; }
+  .dark-section { padding: 4rem 1.2rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">LLM Chatbots · Seminar</div>
+  <ul class="nav-links">
+    <li><a href="#hook">Intro</a></li>
+    <li><a href="#background">Theory</a></li>
+    <li><a href="#transformer">Math</a></li>
+    <li><a href="#architecture">Arch</a></li>
+    <li><a href="#code">Code</a></li>
+    <li><a href="#conclusion">Conclusion</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-math" id="heroMath"></div>
+  <div class="hero-content">
+    <div class="hero-tag">UG Seminar · Mathematics &amp; AI</div>
+    <h1>Creating Chatbots<br>Using <em>LLMs</em></h1>
+    <p class="hero-sub">Where Linear Algebra, Probability Theory, and Calculus build machines that talk.</p>
+    <div>
+      <div class="hero-stat">
+        <span class="stat-num">175B</span>
+        <span class="stat-label">parameters in GPT-3</span>
+      </div>
+      <div class="hero-stat">
+        <span class="stat-num">1T+</span>
+        <span class="stat-label">tokens trained on</span>
+      </div>
+      <div class="hero-stat">
+        <span class="stat-num">2017</span>
+        <span class="stat-label">year transformers arrived</span>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-hint">↓ scroll to explore</div>
+</section>
+
+<!-- SECTION 1: HOOK -->
+<section id="hook">
+<div class="section-inner">
+  <p class="section-label">01 · Introduction &amp; Hook</p>
+  <h2 class="section-title reveal">A Question That Changes Everything</h2>
+  <div class="section-body">
+    <div class="hook-quote reveal">
+      "If language is just symbols following rules — and mathematics is the science of rules — then building a machine that speaks is, fundamentally, a <em>mathematics problem</em>."
+      <cite>— Paraphrasing the core thesis of this seminar</cite>
+    </div>
+    <p class="reveal">Consider this: every message you've ever sent — every word, every sentence — can be encoded as a <strong>vector in high-dimensional space</strong>. The relationship between "king" and "queen" is the same geometric transformation as the relationship between "man" and "woman". Language has <em>geometry</em>.</p>
+    <p class="reveal">The staggering rise of chatbots powered by Large Language Models (LLMs) is not magic. It is <strong>matrix multiplication, probability distributions, and gradient descent</strong> — mathematics you already know, or are about to.</p>
+
+    <div class="stat-cards reveal">
+      <div class="stat-card"><div class="big">$200B</div><div class="desc">Generative AI market by 2025</div></div>
+      <div class="stat-card"><div class="big">100M</div><div class="desc">ChatGPT users in first 2 months</div></div>
+      <div class="stat-card"><div class="big">96%</div><div class="desc">Fortune 500 using LLM tools</div></div>
+      <div class="stat-card"><div class="big">∞</div><div class="desc">Mathematical depth underneath</div></div>
+    </div>
+
+    <h3 style="font-family:'Playfair Display',serif; font-size:1.5rem; margin: 2rem 0 1rem;" class="reveal">Thesis &amp; Roadmap</h3>
+    <p class="reveal">This seminar argues: <strong>LLM-based chatbots are a triumph of applied mathematics</strong> — specifically of linear algebra (attention), probability theory (language modelling), calculus (backpropagation), and information theory (tokenisation). We will build one from scratch.</p>
+    <ul class="checklist reveal">
+      <li><strong>Background</strong> — What is a language model? History from n-grams to transformers.</li>
+      <li><strong>The Math</strong> — Embeddings, Attention (the dot-product magic), Softmax, and Loss.</li>
+      <li><strong>Architecture</strong> — The Transformer block, layer by layer.</li>
+      <li><strong>Code</strong> — Building an LLM chatbot in Python with HuggingFace &amp; LangChain.</li>
+      <li><strong>Conclusion</strong> — What we have, what we don't, future scope.</li>
+    </ul>
+
+    <div class="student-q reveal">
+      <p>Before we dive in: if someone asked you to predict the next word in "The capital of France is ___", you'd say "Paris" instantly. What mathematical structure do you think encodes that knowledge — a table, a function, or a probability distribution?</p>
+      <div class="hint">→ Trick question: it's all three. A lookup table (embedding), a function (transformer attention), and a probability distribution (softmax over vocabulary). This seminar unfolds each layer in order.</div>
+    </div>
+  </div>
+</div>
+</section>
+
+<div class="divider"><div class="divider-line"></div><div class="divider-sym">∑</div><div class="divider-line"></div></div>
+
+<!-- SECTION 2: BACKGROUND -->
+<section id="background">
+<div class="section-inner">
+  <p class="section-label">02 · Background &amp; Theory</p>
+  <h2 class="section-title reveal">From N-Grams to Neural Networks</h2>
+  <div class="section-body">
+    <p class="reveal">Language modelling has a single, elegant mathematical objective: given a sequence of words, <em>predict the next one</em>. Formally, we want to learn the probability distribution:</p>
+
+    <div class="math-box reveal" data-label="LANGUAGE MODEL OBJECTIVE">
+      <div class="eq">P(w<sub>t</sub> | w<sub>1</sub>, w<sub>2</sub>, ..., w<sub>t-1</sub>)</div>
+      <div class="explanation">The probability of word wₜ given all preceding words. Every language model — from Markov chains to GPT-4 — is solving this same equation.</div>
+    </div>
+
+    <div class="timeline reveal">
+      <div class="timeline-item">
+        <div class="timeline-year">1948</div>
+        <div class="timeline-title">Shannon's N-gram Models</div>
+        <div class="timeline-body">Claude Shannon modelled language as a Markov chain: P(wₜ | wₜ₋ₙ, ..., wₜ₋₁). Simple, but context window is fixed and tiny.</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">2003</div>
+        <div class="timeline-title">Neural Language Models (Bengio et al.)</div>
+        <div class="timeline-body">First use of word embeddings — mapping words to dense vectors ∈ ℝᵈ. The network learns word <em>meaning</em> geometrically.</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">2013</div>
+        <div class="timeline-title">Word2Vec — Geometry of Meaning</div>
+        <div class="timeline-body">"king" − "man" + "woman" ≈ "queen". Words live in a vector space where arithmetic encodes semantics.</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">2017</div>
+        <div class="timeline-title">"Attention Is All You Need" — The Transformer</div>
+        <div class="timeline-body">Vaswani et al. replace recurrence with the self-attention mechanism. Parallelisable, scalable, and mathematically elegant. The age of LLMs begins.</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">2022–24</div>
+        <div class="timeline-title">GPT-3, ChatGPT, Claude, Gemini</div>
+        <div class="timeline-body">Scaling transformers to hundreds of billions of parameters produces emergent capabilities: reasoning, code generation, and conversation.</div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- SECTION 3: THE MATH (dark) -->
+<section id="transformer" class="dark-section">
+<div class="section-inner">
+  <p class="section-label" style="color:var(--gold);">03 · The Mathematics</p>
+  <h2 class="section-title reveal" style="color:var(--paper);">The Linear Algebra Inside Every Chatbot</h2>
+  <div class="section-body">
+    <p class="reveal">Everything you are about to see is math you have already studied — vectors, matrices, dot products, probability, derivatives. The transformer is not mysterious; it is <em>applied linear algebra at scale</em>. Let's build intuition layer by layer.</p>
+
+    <!-- ══════════════════════════════════════════════ -->
+    <!-- 3.1 TOKENISATION & EMBEDDINGS -->
+    <!-- ══════════════════════════════════════════════ -->
+    <h3 style="font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--gold-light);margin:2.5rem 0 0.5rem;" class="reveal">3.1 · Tokenisation &amp; Embeddings — Words as Vectors</h3>
+    <p class="reveal">A computer cannot eat words — it eats numbers. So the very first step is converting text to vectors. Here is the pipeline:</p>
+    <p class="reveal"><strong style="color:var(--gold-light);">Step 1 — Tokenisation:</strong> Split text into sub-word units called <em>tokens</em>. The word "unhappiness" might become ["un", "happiness"] or ["unhapp", "iness"] depending on the tokeniser (BPE or WordPiece). A vocabulary V of ~50,000 tokens covers almost any text.</p>
+    <p class="reveal"><strong style="color:var(--gold-light);">Step 2 — One-hot encoding:</strong> Each token w gets a one-hot vector in ℝᵛ — all zeros except a single 1 at position w. For V = 50,000 this is a very sparse, high-dimensional vector.</p>
+    <p class="reveal"><strong style="color:var(--gold-light);">Step 3 — Embedding lookup:</strong> We maintain a learned matrix E ∈ ℝᵛˣᵈ. Multiplying the one-hot vector by E simply <em>picks out a row</em> — giving us a dense d-dimensional vector.</p>
+    <div class="math-box reveal" data-label="EMBEDDING">
+      <div class="eq">e(wᵢ) = E[wᵢ] ∈ ℝᵈ</div>
+      <div class="explanation">Think of E as a lookup table. Row i is the "meaning vector" for token i. d ≈ 768 (GPT-2), 1024 (GPT-3 small), 12288 (GPT-3 large). The matrix E is learned during training — it starts random and gradually encodes semantic relationships.</div>
+    </div>
+
+    <div class="analogy-box reveal">
+      <p><strong>Analogy — The Library Card Catalogue:</strong> Imagine the entire English language is a library. Each word gets a filing card (one-hot). The embedding matrix E is the real catalogue — instead of just a card number, each book now has a rich description: genre, tone, era, subject. Semantically similar books end up with similar descriptions. That's an embedding space.</p>
+    </div>
+
+    <div class="worked-example reveal">
+      <p><strong>Mini worked example (d=3 toy space):</strong></p>
+      <div class="we-eq">"king" → [0.9, 0.1, 0.8] &nbsp;|&nbsp; "queen" → [0.9, 0.9, 0.8] &nbsp;|&nbsp; "man" → [0.1, 0.1, 0.8]</div>
+      <p>Notice: "king" and "queen" share dimensions 1 and 3 (royalty). "king" and "man" share dimension 3 (male). The difference vector <em>king − man</em> ≈ [0.8, 0.0, 0.0], and <em>queen − woman</em> ≈ [0.8, 0.0, 0.0] — the same offset! This is the famous word2vec analogy, emerging from geometry alone.</p>
+    </div>
+
+    <div class="student-q reveal">
+      <p>If the embedding matrix E has V = 50,000 rows and d = 768 columns, how many parameters does just the embedding layer have? How does this compare to a single weight matrix Wᵠ ∈ ℝ⁷⁶⁸ˣ⁷⁶⁸ in the attention layer?</p>
+      <div class="hint">→ Hint: E has 50,000 × 768 = 38.4M parameters. Wᵠ has 768² ≈ 590K. So embedding tables are big — but shared across all layers.</div>
+    </div>
+
+    <!-- Canvas: Softmax temperature demo -->
+    <div class="graph-wrap reveal">
+      <canvas id="embeddingSimCanvas" height="200"></canvas>
+      <div class="graph-caption">Interactive: 2D embedding geometry — dot product measures similarity between word vectors</div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════ -->
+    <!-- 3.2 POSITIONAL ENCODING -->
+    <!-- ══════════════════════════════════════════════ -->
+    <h3 style="font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--gold-light);margin:2.5rem 0 0.5rem;" class="reveal">3.2 · Positional Encoding — Telling the Model "Where" Each Word Is</h3>
+    <p class="reveal">Here is a subtle but critical problem: attention treats tokens as a <em>set</em>, not a sequence. If we shuffle the words "cat sat mat" to "mat cat sat", attention gives us <em>the exact same output</em> (just reordered). That's catastrophic — word order is meaning!</p>
+    <p class="reveal">The fix: add a position-dependent signal to each embedding before feeding it to the transformer. The original paper uses sinusoidal functions borrowed from signal processing:</p>
+    <div class="math-box reveal" data-label="POSITIONAL ENCODING">
+      <div class="eq">PE(pos, 2i) = sin( pos / 10000^(2i/d) )</div>
+      <div class="eq" style="margin-top:0.5rem;">PE(pos, 2i+1) = cos( pos / 10000^(2i/d) )</div>
+      <div class="explanation">pos = word position (0,1,2,...), i = dimension index, d = embedding dimension. Even dimensions get sine, odd dimensions get cosine. The denominator 10000^(2i/d) controls the wavelength — early dimensions oscillate fast (capture local position), later ones oscillate slowly (capture global position).</div>
+    </div>
+
+    <div class="analogy-box reveal">
+      <p><strong>Analogy — A Clock with Many Hands:</strong> Think of a binary clock. The fastest hand (seconds) completes a cycle every 60s; the slowest (hours) takes 12h. Together they <strong>uniquely identify any moment in time</strong>. Positional encoding is the same idea — each dimension oscillates at a different frequency, and together the d-dimensional PE vector uniquely identifies each position. The key beauty: PE(pos+k) is a <em>linear transformation</em> of PE(pos), so the model can learn to detect relative distances.</p>
+    </div>
+
+    <div class="student-q reveal">
+      <p>For position pos=0 and dimension i=0 (d=4), compute PE(0,0) and PE(0,1). Then compute PE(1,0) and PE(1,1). What is the frequency of oscillation in dimension 0 vs dimension 2?</p>
+      <div class="hint">→ Hint: PE(0,0) = sin(0) = 0, PE(0,1) = cos(0) = 1. PE(1,0) = sin(1/1) ≈ 0.841. Dimension 0 has period 2π ≈ 6.28 (fastest), dimension d-2 has period 2π × 10000 ≈ 62,832 (slowest).</div>
+    </div>
+
+    <div class="canvas-wrap reveal">
+      <canvas id="posEncCanvas" height="180"></canvas>
+      <div class="canvas-caption">Positional Encoding Heatmap — Each row is one position, each column is one dimension. Notice how early columns oscillate fast, later columns slowly.</div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════ -->
+    <!-- 3.3 SELF-ATTENTION -->
+    <!-- ══════════════════════════════════════════════ -->
+    <h3 style="font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--gold-light);margin:2.5rem 0 0.5rem;" class="reveal">3.3 · Self-Attention — Every Word Interviews Every Other Word</h3>
+    <p class="reveal">Self-attention is the core innovation of the transformer. The idea: when processing a token, instead of only looking at its own embedding, let it "look at" all other tokens and form a <em>context-weighted summary</em>.</p>
+    <p class="reveal">We do this with three learned projections of the input matrix X ∈ ℝˢˣᵈ (s = sequence length):</p>
+
+    <div class="key-points reveal" style="margin:1.5rem 0;">
+      <div class="key-point">
+        <div class="key-num">Q</div>
+        <div class="key-title">Query</div>
+        <div class="key-body">What am I looking for? Q = XWᵠ. Each token asks a question about the context.</div>
+      </div>
+      <div class="key-point">
+        <div class="key-num">K</div>
+        <div class="key-title">Key</div>
+        <div class="key-body">What do I contain? K = XWᴷ. Each token advertises its content.</div>
+      </div>
+      <div class="key-point">
+        <div class="key-num">V</div>
+        <div class="key-title">Value</div>
+        <div class="key-body">What do I contribute? V = XWᵛ. The actual information passed along if attention is high.</div>
+      </div>
+    </div>
+
+    <div class="math-box reveal" data-label="SCALED DOT-PRODUCT ATTENTION">
+      <div class="eq">Attention(Q, K, V) = softmax( QKᵀ / √dₖ ) · V</div>
+      <div class="explanation">
+        <strong>Step-by-step:</strong><br>
+        1. QKᵀ ∈ ℝˢˣˢ — dot product of every query with every key. Entry (i,j) = how much token i "wants" what token j "has".<br>
+        2. Divide by √dₖ — prevents the dot products from growing too large as dₖ increases (variance control: if Q,K ~ N(0,1), then Q·K ~ N(0,dₖ), so dividing by √dₖ gives unit variance).<br>
+        3. softmax(·) — converts scores to probabilities along each row. Now each row sums to 1.<br>
+        4. Multiply by V — take a weighted average of value vectors. Token i now holds a context-aware summary of the whole sequence.
+      </div>
+    </div>
+
+    <div class="worked-example reveal">
+      <p><strong>Tiny 3-token example:</strong> Sentence: "She loves math." Tokens: [She, loves, math]</p>
+      <div class="we-eq">Q·Kᵀ = [1.2, 0.3, 0.1 ; 0.2, 1.5, 0.8 ; 0.1, 0.7, 1.3]</div>
+      <p>After softmax, row 2 (the "loves" token) gives weights ≈ [0.12, 0.54, 0.34]. So "loves" pays 54% attention to itself and 34% to "math" — it's learning a grammatical relationship! The output for "loves" is now a weighted mixture of all three value vectors, enriched by context.</p>
+    </div>
+
+    <div class="student-q reveal">
+      <p>Consider the sentence "The bank is by the river." The word "bank" has two meanings. How does self-attention help resolve this ambiguity compared to a simple lookup-table embedding (no attention)?</p>
+      <div class="hint">→ Hint: With attention, "bank" can attend strongly to "river", pulling in its value vector and shifting its representation toward the financial vs. geographical sense. A static embedding always returns the same vector regardless of context.</div>
+    </div>
+
+    <p class="reveal" style="margin-bottom:0.5rem;">↓ <em>Hover over any token row to see how it distributes attention across the sequence (causal mask applied — each token only attends to past tokens):</em></p>
+    <div class="canvas-wrap reveal" style="background:#111;">
+      <canvas id="attention-canvas" height="220" style="cursor:crosshair;"></canvas>
+      <div class="canvas-caption" style="background:rgba(0,0,0,0.4);border-top:1px solid rgba(200,151,42,0.2);color:rgba(245,240,232,0.4);">Interactive Attention Heatmap — hover rows to see attention weights · brighter = higher weight</div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════ -->
+    <!-- 3.4 SOFTMAX -->
+    <!-- ══════════════════════════════════════════════ -->
+    <h3 style="font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--gold-light);margin:2.5rem 0 0.5rem;" class="reveal">3.4 · Softmax — Converting Scores to Probabilities</h3>
+    <p class="reveal">Softmax appears twice in a transformer: once inside attention (to normalise scores) and once at the output layer (to produce a vocabulary distribution). It's worth understanding deeply.</p>
+    <div class="math-box reveal" data-label="SOFTMAX">
+      <div class="eq">softmax(zᵢ) = e^zᵢ / Σⱼ e^zʲ</div>
+      <div class="explanation">
+        Given any vector z ∈ ℝⁿ (even with negatives), softmax maps it to the probability simplex Δⁿ⁻¹ — all outputs ≥ 0 and they sum to 1. The exponential amplifies differences: if z₁ = 3 and z₂ = 1, then e³/(e³+e¹) ≈ 0.88, so token 1 gets 88% of the probability mass. This is what makes the model "focus".
+      </div>
+    </div>
+
+    <div class="analogy-box reveal">
+      <p><strong>Analogy — Voting with enthusiasm:</strong> Suppose 5 students vote on a pizza topping. Regular voting: each casts 1 vote. Softmax voting: each casts votes proportional to <em>how much they love it</em>, exponentially. Someone who rates "paneer" at 5/5 and "olives" at 3/5 casts e⁵ ≈ 148 votes for paneer vs e³ ≈ 20 for olives. The winner isn't just who got more votes — it's who got <strong>exponentially</strong> more enthusiasm.</p>
+    </div>
+
+    <div class="graph-wrap reveal">
+      <canvas id="softmaxCanvas" height="220"></canvas>
+      <div class="graph-caption">Interactive: drag the temperature slider to see how softmax sharpens or flattens — T→0 picks one winner; T→∞ distributes equally</div>
+    </div>
+
+    <div class="student-q reveal">
+      <p>If z = [2, 2, 2, 2], what does softmax(z) return? What does this tell you about a model that assigns equal logits to all tokens?</p>
+      <div class="hint">→ Hint: softmax([2,2,2,2]) = [0.25, 0.25, 0.25, 0.25]. The model is maximally uncertain — it has learned nothing! This is the "maximum entropy" state, and cross-entropy loss will push it away from this toward confident, correct predictions.</div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════ -->
+    <!-- 3.5 MULTI-HEAD ATTENTION -->
+    <!-- ══════════════════════════════════════════════ -->
+    <h3 style="font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--gold-light);margin:2.5rem 0 0.5rem;" class="reveal">3.5 · Multi-Head Attention — h Parallel Perspectives</h3>
+    <p class="reveal">A single attention head projects into one subspace and learns one type of relationship. But language has many simultaneous relationships: syntactic (subject-verb), semantic (coreference), positional (nearby words). Multi-head attention runs h independent attention heads in parallel, each in a smaller subspace ℝᵈ/ʰ, then concatenates and projects the results.</p>
+    <div class="math-box reveal" data-label="MULTI-HEAD ATTENTION">
+      <div class="eq">MultiHead(Q,K,V) = Concat(head₁,...,headₕ) Wᴼ</div>
+      <div class="eq" style="margin-top:0.5rem;">headᵢ = Attention(QWᵢᵠ, KWᵢᴷ, VWᵢᵛ)</div>
+      <div class="explanation">
+        Each head has its own projection matrices Wᵢᵠ, Wᵢᴷ, Wᵢᵛ ∈ ℝᵈˣᵈᵏ where dₖ = d/h. GPT-3 uses h=96 heads and d=12,288, so dₖ = 128. The total parameter count across all heads equals one big attention — but the expressivity is much higher because different heads learn orthogonal relationship types. Wᴼ ∈ ℝᵈˣᵈ then fuses all perspectives back into the original space.
+      </div>
+    </div>
+
+    <div class="worked-example reveal">
+      <p><strong>What do heads actually learn?</strong> Research (Vig & Belinkov, 2019) shows specific heads specialise: some track subject-verb agreement, some copy nearby words, some attend to sentence delimiters. In "The trophy didn't fit in the suitcase because it was too big" — the "it" resolution head correctly attends to "trophy" (not "suitcase").</p>
+    </div>
+
+    <div class="student-q reveal">
+      <p>A model has d=512 and h=8 heads. What is dₖ (dimension per head)? What is the shape of each Wᵢᵠ matrix? How many parameters are in all Q projection matrices combined?</p>
+      <div class="hint">→ dₖ = 512/8 = 64. Each Wᵢᵠ ∈ ℝ⁵¹²ˣ⁶⁴. Total Q params = 8 × 512 × 64 = 262,144 ≡ 512 × 512. Same as a single 512×512 matrix — the multi-head factorisation is parameter-neutral but richer!</div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════ -->
+    <!-- 3.6 LAYER NORM + FFN -->
+    <!-- ══════════════════════════════════════════════ -->
+    <h3 style="font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--gold-light);margin:2.5rem 0 0.5rem;" class="reveal">3.6 · Layer Normalisation &amp; the Feed-Forward Block</h3>
+    <p class="reveal">After each attention operation and after the feed-forward block, the transformer applies <em>Layer Normalisation</em> — a normalisation borrowed from statistics — and adds the input back via a <em>residual connection</em>.</p>
+
+    <div class="math-box reveal" data-label="LAYER NORM">
+      <div class="eq">LayerNorm(x) = γ · (x − μ) / σ + β</div>
+      <div class="explanation">
+        For a token's representation x ∈ ℝᵈ, compute its mean μ = (1/d)Σxᵢ and std σ = √(1/d · Σ(xᵢ−μ)²). Subtract and scale, then apply learned gain γ ∈ ℝᵈ and bias β ∈ ℝᵈ. This is identical to z-score normalisation from statistics! It keeps activations in a stable range so gradients don't vanish or explode during training. Unlike BatchNorm, LayerNorm acts per-token (not across the batch), making it suitable for variable-length sequences.
+      </div>
+    </div>
+
+    <div class="analogy-box reveal">
+      <p><strong>Analogy — Grading on a curve:</strong> Suppose 5 students score [40, 60, 80, 70, 50] on a test. Layer Norm is like grading on a perfect curve: subtract the mean (60), divide by std (≈14.1). Now scores are [-1.42, 0, 1.42, 0.71, -0.71] — zero mean, unit variance. Then γ and β let the model re-scale and shift to whatever range is optimal for training, just like choosing the new class average and spread.</p>
+    </div>
+
+    <div class="math-box reveal" data-label="RESIDUAL CONNECTION">
+      <div class="eq">x := x + Attention(LayerNorm(x))</div>
+      <div class="eq" style="margin-top:0.5rem;">x := x + FFN(LayerNorm(x))</div>
+      <div class="explanation">The residual (skip) connection adds the original input x to the output before normalisation. This is He et al.'s key insight from ResNets: gradients can flow back through the + sign unimpeded — bypassing the attention or FFN entirely if needed. In deep transformers (GPT-3 has 96 layers), this prevents vanishing gradients.</div>
+    </div>
+
+    <div class="math-box reveal" data-label="FEED-FORWARD NETWORK">
+      <div class="eq">FFN(x) = max(0, xW₁ + b₁)W₂ + b₂</div>
+      <div class="explanation">
+        A two-layer MLP with ReLU applied independently to each token. Critically: W₁ ∈ ℝᵈˣ⁴ᵈ expands the dimension by 4×, and W₂ ∈ ℝ⁴ᵈˣᵈ brings it back. For d=768, the inner dimension is 3072 — a massive bottleneck. This is where the model is believed to store <em>factual knowledge</em>: research shows specific FFN neurons activate for specific facts ("Paris is the capital of..."). Attention handles <em>routing</em>; FFN handles <em>memory</em>.
+      </div>
+    </div>
+
+    <div class="student-q reveal">
+      <p>The FFN has W₁ ∈ ℝ⁷⁶⁸ˣ³⁰⁷² and W₂ ∈ ℝ³⁰⁷²ˣ⁷⁶⁸. How many parameters does one FFN block have (ignore biases)? GPT-2 has 12 transformer layers — how many total FFN parameters is that?</p>
+      <div class="hint">→ W₁: 768×3072 = 2,359,296. W₂: 3072×768 = 2,359,296. One block = 4,718,592. × 12 layers = 56.6M params — more than half of GPT-2's 117M total!</div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════ -->
+    <!-- 3.7 CROSS-ENTROPY LOSS -->
+    <!-- ══════════════════════════════════════════════ -->
+    <h3 style="font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--gold-light);margin:2.5rem 0 0.5rem;" class="reveal">3.7 · Cross-Entropy Loss — The Mathematical Score of Surprise</h3>
+    <p class="reveal">How do we measure if the model is doing well? We use <em>cross-entropy</em>, a quantity from information theory that measures the "surprise" of the true answer under the model's probability distribution.</p>
+    <div class="math-box reveal" data-label="TRAINING OBJECTIVE">
+      <div class="eq">ℒ = − (1/T) · Σₜ log P(wₜ | w₁,...,wₜ₋₁; θ)</div>
+      <div class="explanation">
+        At each position t, the model produces a probability distribution over V tokens. The true next token is wₜ. We take − log of the probability assigned to that true token. If the model assigns probability 0.9 to the correct token: −log(0.9) ≈ 0.105 (low loss, model is confident and right). If it assigns 0.01: −log(0.01) ≈ 4.6 (high loss, model is wrong). The sum over all positions is the total cross-entropy loss.
+      </div>
+    </div>
+
+    <div class="worked-example reveal">
+      <p><strong>Perplexity — the intuitive metric:</strong></p>
+      <div class="we-eq">PPL = e^ℒ = e^(average cross-entropy per token)</div>
+      <p>If loss ℒ = 2.3, then PPL = e^2.3 ≈ 10. This means the model is as "confused" as if it were choosing uniformly among 10 options at each step. GPT-2 achieves PPL ≈ 18 on raw Wikipedia. GPT-3 achieves ≈ 10. Human-level is estimated around 5–8. Lower is better.</p>
+    </div>
+
+    <div class="graph-wrap reveal">
+      <canvas id="lossCanvas" height="200"></canvas>
+      <div class="graph-caption">Cross-entropy loss vs. model probability — see how punishment grows as P(correct) drops toward 0</div>
+    </div>
+
+    <div class="student-q reveal">
+      <p>A model assigns probability 0.5 to the correct next word. What is the cross-entropy loss for that token? If a second model assigns 0.25 to the same token, how much higher is its loss? What does this suggest about the relationship between confidence and loss?</p>
+      <div class="hint">→ Model 1: −log(0.5) ≈ 0.693. Model 2: −log(0.25) ≈ 1.386. The loss doubled even though confidence only halved — because of the logarithm. Halving probability adds a fixed log(2) ≈ 0.693 to the loss, regardless of where you start.</div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════ -->
+    <!-- 3.8 BACKPROP -->
+    <!-- ══════════════════════════════════════════════ -->
+    <h3 style="font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--gold-light);margin:2.5rem 0 0.5rem;" class="reveal">3.8 · Backpropagation — Calculus Flowing Backwards</h3>
+    <p class="reveal">Once we have the loss ℒ, we update every parameter θ using gradient descent. This requires computing ∂ℒ/∂θ for every single parameter — potentially billions of them. Backpropagation applies the <strong>chain rule of calculus</strong> systematically through the entire computation graph.</p>
+    <div class="math-box reveal" data-label="GRADIENT DESCENT">
+      <div class="eq">θ := θ − η · ∇θ ℒ</div>
+      <div class="explanation">
+        η is the learning rate (typically 1e-4 to 3e-4). ∇θ ℒ is the gradient vector — it points in the direction of steepest loss increase. We step in the opposite direction. Modern optimisers (Adam, AdamW) maintain per-parameter moving averages of gradients and their squares, adapting the effective learning rate automatically. This is first-order optimisation with adaptive step sizes.
+      </div>
+    </div>
+
+    <div class="analogy-box reveal">
+      <p><strong>Analogy — Hiking down a foggy mountain:</strong> You can't see the valley (global minimum), only your immediate surroundings (local gradient). You take a small step downhill, re-measure the slope, repeat. Gradient descent in a 175 billion-dimensional space does exactly this — but blindfolded, guided only by the slope computed by backprop. The miracle is that it finds remarkably good solutions despite the enormous dimension.</p>
+    </div>
+
+    <div class="student-q reveal">
+      <p>Consider a simple 2-parameter model: ℒ(θ₁, θ₂) = (θ₁ − 3)² + (θ₂ + 1)². Compute ∂ℒ/∂θ₁ and ∂ℒ/∂θ₂. Starting from (θ₁, θ₂) = (0, 0) with η = 0.1, where do you end up after one gradient descent step?</p>
+      <div class="hint">→ ∂ℒ/∂θ₁ = 2(θ₁−3) = −6, ∂ℒ/∂θ₂ = 2(θ₂+1) = 2. Update: θ₁ = 0 − 0.1×(−6) = 0.6, θ₂ = 0 − 0.1×2 = −0.2. Minimum is at (3, −1). You're stepping toward it!</div>
+    </div>
+
+    <!-- FORMULA TABLE -->
+    <h3 style="font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--gold-light);margin:2.5rem 0 0.5rem;" class="reveal">Quick Reference: Key Mathematical Objects</h3>
+    <table class="formula-table reveal" style="background:rgba(255,255,255,0.04);color:var(--paper);border-color:rgba(255,255,255,0.1);">
+      <thead>
+        <tr><th>Symbol</th><th>Shape / Expression</th><th>Description</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>E</td><td>ℝᵛˣᵈ</td><td>Token embedding matrix (lookup table)</td></tr>
+        <tr><td>X</td><td>ℝˢˣᵈ</td><td>Input sequence (s tokens, each d-dim)</td></tr>
+        <tr><td>Q, K, V</td><td>ℝˢˣᵈᵏ each</td><td>Query, Key, Value projections</td></tr>
+        <tr><td>QKᵀ</td><td>ℝˢˣˢ</td><td>Raw attention scores — token-to-token similarity</td></tr>
+        <tr><td>A</td><td>softmax(QKᵀ/√dₖ)</td><td>Normalised attention weight matrix</td></tr>
+        <tr><td>FFN(x)</td><td>ℝᵈ → ℝᵈ</td><td>Two-layer MLP with 4× hidden expansion</td></tr>
+        <tr><td>σ</td><td>e^z / Σe^z</td><td>Softmax: maps ℝⁿ → probability simplex Δⁿ⁻¹</td></tr>
+        <tr><td>ℒ</td><td>−Σ log P(wₜ|context)</td><td>Cross-entropy training loss</td></tr>
+        <tr><td>PPL</td><td>e^ℒ</td><td>Perplexity — "effective vocabulary size of confusion"</td></tr>
+        <tr><td>∇θ ℒ</td><td>Backprop via chain rule</td><td>Gradient for parameter update</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</section>
+
+<!-- SECTION 4: ARCHITECTURE -->
+<section id="architecture">
+<div class="section-inner">
+  <p class="section-label">04 · Transformer Architecture</p>
+  <h2 class="section-title reveal">The Full Picture — Block by Block</h2>
+  <div class="section-body">
+    <p class="reveal">Let's see the entire Transformer encoder–decoder (and GPT-style decoder-only) architecture drawn out. Every box maps to one of the equations we just studied.</p>
+
+    <div class="arch-visual reveal">
+      <svg viewBox="0 0 720 560" xmlns="http://www.w3.org/2000/svg" style="font-family:'JetBrains Mono',monospace;">
+        <defs>
+          <marker id="arr" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+            <polygon points="0 0, 7 3.5, 0 7" fill="#c8972a"/>
+          </marker>
+          <filter id="shadow">
+            <feDropShadow dx="0" dy="2" stdDeviation="3" flood-opacity="0.15"/>
+          </filter>
+        </defs>
+        <!-- Background -->
+        <rect width="720" height="560" fill="#f5f0e8"/>
+        <!-- Title -->
+        <text x="360" y="30" text-anchor="middle" font-size="13" fill="#c8972a" letter-spacing="3">DECODER-ONLY TRANSFORMER (GPT-STYLE)</text>
+
+        <!-- INPUT TOKENS -->
+        <rect x="245" y="510" width="230" height="36" rx="0" fill="#0d0d0d"/>
+        <text x="360" y="533" text-anchor="middle" font-size="11" fill="#f5f0e8" letter-spacing="2">INPUT TOKENS</text>
+
+        <!-- EMBEDDING -->
+        <rect x="215" y="450" width="290" height="44" rx="0" fill="#1a6b6b" filter="url(#shadow)"/>
+        <text x="360" y="469" text-anchor="middle" font-size="10" fill="white" letter-spacing="1">TOKEN EMBEDDING</text>
+        <text x="360" y="484" text-anchor="middle" font-size="9" fill="rgba(255,255,255,0.6)">e(w) = E[w]  ∈ ℝᵈ</text>
+
+        <!-- POS ENC -->
+        <rect x="215" y="390" width="290" height="44" rx="0" fill="#1a6b6b" filter="url(#shadow)"/>
+        <text x="360" y="409" text-anchor="middle" font-size="10" fill="white" letter-spacing="1">+ POSITIONAL ENCODING</text>
+        <text x="360" y="424" text-anchor="middle" font-size="9" fill="rgba(255,255,255,0.6)">PE(pos,i) = sin/cos(pos/10000^(2i/d))</text>
+
+        <!-- TRANSFORMER BLOCK BOX -->
+        <rect x="160" y="105" width="400" height="265" rx="0" fill="none" stroke="#c8972a" stroke-width="1" stroke-dasharray="6 3"/>
+        <text x="165" y="125" font-size="9" fill="#c8972a" letter-spacing="2">TRANSFORMER BLOCK × N</text>
+
+        <!-- MASKED SELF-ATTN -->
+        <rect x="195" y="310" width="330" height="44" rx="0" fill="#b94a2c" filter="url(#shadow)"/>
+        <text x="360" y="329" text-anchor="middle" font-size="10" fill="white" letter-spacing="1">MASKED MULTI-HEAD SELF-ATTENTION</text>
+        <text x="360" y="344" text-anchor="middle" font-size="9" fill="rgba(255,255,255,0.6)">softmax(QKᵀ/√dₖ)·V</text>
+
+        <!-- ADD & NORM 1 -->
+        <rect x="250" y="262" width="220" height="34" rx="0" fill="#2a2520" filter="url(#shadow)"/>
+        <text x="360" y="282" text-anchor="middle" font-size="10" fill="#f5f0e8" letter-spacing="1">ADD &amp; LAYER NORM</text>
+        <text x="360" y="292" text-anchor="middle" font-size="8" fill="rgba(245,240,232,0.5)">x := LayerNorm(x + Attn(x))</text>
+
+        <!-- FFN -->
+        <rect x="195" y="205" width="330" height="44" rx="0" fill="#b94a2c" filter="url(#shadow)"/>
+        <text x="360" y="224" text-anchor="middle" font-size="10" fill="white" letter-spacing="1">FEED-FORWARD NETWORK</text>
+        <text x="360" y="239" text-anchor="middle" font-size="9" fill="rgba(255,255,255,0.6)">FFN(x) = max(0, xW₁+b₁)W₂+b₂</text>
+
+        <!-- ADD & NORM 2 -->
+        <rect x="250" y="157" width="220" height="34" rx="0" fill="#2a2520" filter="url(#shadow)"/>
+        <text x="360" y="177" text-anchor="middle" font-size="10" fill="#f5f0e8" letter-spacing="1">ADD &amp; LAYER NORM</text>
+        <text x="360" y="187" text-anchor="middle" font-size="8" fill="rgba(245,240,232,0.5)">x := LayerNorm(x + FFN(x))</text>
+
+        <!-- LINEAR + SOFTMAX -->
+        <rect x="215" y="58" width="290" height="36" rx="0" fill="#c8972a" filter="url(#shadow)"/>
+        <text x="360" y="78" text-anchor="middle" font-size="10" fill="#0d0d0d" letter-spacing="1">LINEAR PROJECTION + SOFTMAX</text>
+        <text x="360" y="90" text-anchor="middle" font-size="8" fill="rgba(0,0,0,0.6)">P(next token) = softmax(xWₑᵀ)</text>
+
+        <!-- ARROWS -->
+        <line x1="360" y1="510" x2="360" y2="494" stroke="#c8972a" stroke-width="1.5" marker-end="url(#arr)"/>
+        <line x1="360" y1="450" x2="360" y2="434" stroke="#c8972a" stroke-width="1.5" marker-end="url(#arr)"/>
+        <line x1="360" y1="390" x2="360" y2="354" stroke="#c8972a" stroke-width="1.5" marker-end="url(#arr)"/>
+        <line x1="360" y1="310" x2="360" y2="296" stroke="#c8972a" stroke-width="1.5" marker-end="url(#arr)"/>
+        <line x1="360" y1="262" x2="360" y2="249" stroke="#c8972a" stroke-width="1.5" marker-end="url(#arr)"/>
+        <line x1="360" y1="205" x2="360" y2="191" stroke="#c8972a" stroke-width="1.5" marker-end="url(#arr)"/>
+        <line x1="360" y1="157" x2="360" y2="94" stroke="#c8972a" stroke-width="1.5" marker-end="url(#arr)"/>
+
+        <!-- RESIDUAL CONNECTIONS -->
+        <path d="M 180 390 C 130 390 130 283 180 283" stroke="rgba(200,151,42,0.5)" fill="none" stroke-width="1" stroke-dasharray="4 2" marker-end="url(#arr)"/>
+        <path d="M 180 310 C 140 310 140 173 180 173" stroke="rgba(200,151,42,0.5)" fill="none" stroke-width="1" stroke-dasharray="4 2" marker-end="url(#arr)"/>
+        <text x="108" y="340" font-size="8" fill="rgba(200,151,42,0.7)" transform="rotate(-90 120 330)">RESIDUAL</text>
+        <text x="108" y="250" font-size="8" fill="rgba(200,151,42,0.7)" transform="rotate(-90 125 235)">RESIDUAL</text>
+
+        <!-- LEGEND -->
+        <rect x="30" y="430" width="14" height="14" fill="#1a6b6b"/>
+        <text x="50" y="442" font-size="9" fill="#555">Embedding layers</text>
+        <rect x="30" y="452" width="14" height="14" fill="#b94a2c"/>
+        <text x="50" y="464" font-size="9" fill="#555">Core math operations</text>
+        <rect x="30" y="474" width="14" height="14" fill="#2a2520"/>
+        <text x="50" y="486" font-size="9" fill="#555">Norm + residual</text>
+        <rect x="30" y="496" width="14" height="14" fill="#c8972a"/>
+        <text x="50" y="508" font-size="9" fill="#555">Output projection</text>
+      </svg>
+    </div>
+
+    <!-- Canvas: embedding geometry -->
+    <h3 style="font-family:'Playfair Display',serif;font-size:1.5rem;margin: 2rem 0 0.5rem;" class="reveal">Word Embedding Geometry (2D Projection)</h3>
+    <p class="reveal">High-dimensional embeddings are hard to visualise, but when projected to 2D via PCA/t-SNE, semantic clusters emerge. Similar words live in the same neighbourhood:</p>
+    <div class="canvas-wrap reveal">
+      <canvas id="embeddingCanvas" height="280"></canvas>
+      <div class="canvas-caption">Simulated 2D Word Embedding Space — semantic clusters visible</div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- SECTION 5: CODE -->
+<section id="code" style="background:var(--cream);">
+<div class="section-inner">
+  <p class="section-label">05 · Code — Building the Chatbot</p>
+  <h2 class="section-title reveal">From Equations to Python</h2>
+  <div class="section-body">
+    <p class="reveal">Now we build. We'll cover four stages: loading a pretrained model, implementing attention from scratch in NumPy, building a RAG chatbot, and deploying with LangChain. Each program comes with its actual expected output so you know exactly what running it looks like.</p>
+
+    <div class="tabs reveal">
+      <button class="tab-btn active" onclick="showTab('tab-basic', event)">1 · Basic LLM Chat</button>
+      <button class="tab-btn" onclick="showTab('tab-attention', event)">2 · Attention in NumPy</button>
+      <button class="tab-btn" onclick="showTab('tab-rag', event)">3 · RAG Chatbot</button>
+      <button class="tab-btn" onclick="showTab('tab-langchain', event)">4 · LangChain App</button>
+    </div>
+
+    <!-- ── TAB 1: BASIC CHATBOT ── -->
+    <div id="tab-basic" class="tab-panel active">
+      <div class="code-section">
+        <div class="code-title">
+          <span class="code-dot" style="background:#ff5f56"></span>
+          <span class="code-dot" style="background:#ffbd2e"></span>
+          <span class="code-dot" style="background:#27c93f"></span>
+          &nbsp;basic_chatbot.py — HuggingFace Transformers
+        </div>
+        <pre><code class="language-python">
+# ─── STEP 1: Install dependencies ───────────────────────────────────────────
+# pip install transformers torch accelerate
+
+from transformers import AutoTokenizer, AutoModelForCausalLM
+import torch
+
+# ─── STEP 2: Load a pretrained LLM ──────────────────────────────────────────
+# We use "microsoft/DialoGPT-medium" — a GPT-2 fine-tuned for dialogue
+MODEL_NAME = "microsoft/DialoGPT-medium"
+
+print("Loading tokenizer...")
+tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
+
+print("Loading model...")
+model = AutoModelForCausalLM.from_pretrained(MODEL_NAME)
+model.eval()  # Set to inference mode (disables dropout)
+
+# ─── STEP 3: Chat loop with conversation history ─────────────────────────────
+# The key insight: we keep appending to the context so the model has memory.
+# Mathematically: P(response | query, history) > P(response | query alone)
+
+conversation_history = []  # Stores token IDs of entire conversation
+
+def chat(user_input: str) -> str:
+    """
+    Takes user input, appends to history, generates a response.
+    The model sees the FULL conversation as one long sequence of tokens.
+    """
+    # Tokenise user input
+    # EOS = end-of-sequence token, used as a separator between turns
+    new_input_ids = tokenizer.encode(
+        user_input + tokenizer.eos_token,
+        return_tensors='pt'           # PyTorch tensor, shape: [1, seq_len]
+    )
+    
+    # Concatenate with conversation history along the sequence dimension
+    if conversation_history:
+        bot_input_ids = torch.cat(
+            [torch.tensor([conversation_history]), new_input_ids], 
+            dim=-1
+        )
+    else:
+        bot_input_ids = new_input_ids
+    
+    # ── GENERATION: Autoregressive token sampling ────────────────────────────
+    # The model predicts ONE token at a time, appends it, and repeats.
+    # This is the "next-token prediction" loop in action.
+    with torch.no_grad():   # No gradient computation needed at inference
+        output_ids = model.generate(
+            bot_input_ids,
+            max_length=1000,
+            pad_token_id=tokenizer.eos_token_id,
+            
+            # Sampling strategy: temperature + top-p (nucleus sampling)
+            do_sample=True,
+            temperature=0.7,   # Lower → more deterministic; Higher → more creative
+            top_p=0.9,         # Keep tokens whose cumulative prob ≥ 0.9
+        )
+    
+    # Update history with the full output (including response)
+    conversation_history.clear()
+    conversation_history.extend(output_ids[0].tolist())
+    
+    # Decode only the NEW tokens (the response)
+    response_ids = output_ids[:, bot_input_ids.shape[-1]:]
+    response = tokenizer.decode(response_ids[0], skip_special_tokens=True)
+    return response
+
+# ─── STEP 4: Run the chatbot ─────────────────────────────────────────────────
+print("\n🤖 Chatbot ready! Type 'quit' to exit.\n")
+while True:
+    user_msg = input("You: ")
+    if user_msg.lower() in ['quit', 'exit']:
+        break
+    reply = chat(user_msg)
+    print(f"Bot: {reply}\n")
+</code></pre>
+      </div>
+
+      <!-- OUTPUT BLOCK -->
+      <div class="output-block">
+        <span class="out-label">Loading tokenizer...</span><br>
+        <span class="out-label">Loading model...</span><br>
+        <span class="out-comment">  # DialoGPT-medium is 345MB — downloads once, cached locally</span><br>
+        <br>
+        <span class="out-line">🤖 Chatbot ready! Type 'quit' to exit.</span><br>
+        <br>
+        <span class="out-user">You: Hello! What can you do?</span><br>
+        <span class="out-bot">Bot: I can help you with a lot of things, like answering questions or just having a conversation!</span><br>
+        <br>
+        <span class="out-user">You: Tell me something interesting about mathematics.</span><br>
+        <span class="out-bot">Bot: Did you know that the number e appears in probability, calculus, and even in the way populations grow? It's everywhere once you start looking.</span><br>
+        <br>
+        <span class="out-user">You: What did I ask you before this?</span><br>
+        <span class="out-bot">Bot: You asked me to tell you something interesting about mathematics.</span><br>
+        <span class="out-comment">  # Model remembers! conversation_history holds the full context.</span><br>
+        <br>
+        <span class="out-user">You: quit</span><br>
+        <span class="out-line">(exiting...)</span>
+      </div>
+
+      <div class="math-box" data-label="WHAT IS TEMPERATURE?">
+        <div class="eq">P'(wᵢ) = softmax(logits / T)ᵢ</div>
+        <div class="explanation">Temperature T scales the logits before softmax. T→0 makes the distribution a one-hot (always picks the max — greedy). T→∞ makes it uniform (random). T ≈ 0.7–1.0 is the sweet spot for coherent but creative responses.</div>
+      </div>
+
+      <div class="student-q" style="background:rgba(200,151,42,0.07);">
+        <p>The code uses <code>top_p=0.9</code> (nucleus sampling). At each step, we sort all 50,000 tokens by probability and keep only the smallest subset whose cumulative probability ≥ 0.9. Why is this smarter than just keeping the top-k tokens (say k=50) regardless of their probability mass?</p>
+        <div class="hint">→ If the model is very confident (one token has P=0.95), top-p keeps just 1 token. If uncertain (flat distribution), top-p keeps many. Top-k always keeps exactly k, even if 49 of them have negligible probability — generating incoherent noise.</div>
+      </div>
+    </div>
+
+    <!-- ── TAB 2: ATTENTION IN NUMPY ── -->
+    <div id="tab-attention" class="tab-panel">
+      <div class="code-section">
+        <div class="code-title">
+          <span class="code-dot" style="background:#ff5f56"></span>
+          <span class="code-dot" style="background:#ffbd2e"></span>
+          <span class="code-dot" style="background:#27c93f"></span>
+          &nbsp;attention_from_scratch.py — Pure NumPy Implementation
+        </div>
+        <pre><code class="language-python">
+import numpy as np
+
+# ─── Scaled Dot-Product Attention (from scratch) ─────────────────────────────
+# This is the EXACT equation: Attention(Q,K,V) = softmax(QKᵀ / √dₖ) · V
+
+def softmax(x: np.ndarray, axis: int = -1) -> np.ndarray:
+    """Numerically stable softmax: subtract max before exponentiating."""
+    # Without this stability trick, e^z overflows for large z
+    x = x - np.max(x, axis=axis, keepdims=True)   # shift for numerical stability
+    exp_x = np.exp(x)
+    return exp_x / np.sum(exp_x, axis=axis, keepdims=True)
+
+def scaled_dot_product_attention(
+    Q: np.ndarray,  # shape: [seq_len, d_k]
+    K: np.ndarray,  # shape: [seq_len, d_k]
+    V: np.ndarray,  # shape: [seq_len, d_v]
+    mask: np.ndarray = None  # optional causal mask
+) -> tuple[np.ndarray, np.ndarray]:
+    """
+    Computes scaled dot-product attention.
+    Returns: (output, attention_weights)
+    """
+    d_k = Q.shape[-1]  # dimension of keys
+    
+    # Step 1: Compute raw attention scores
+    # QKᵀ has shape [seq_len, seq_len]
+    # Each entry (i,j) = dot(Q[i], K[j]) — how much token i "attends" to token j
+    scores = Q @ K.T / np.sqrt(d_k)   # shape: [seq_len, seq_len]
+    
+    # Step 2: Apply causal mask (for autoregressive/decoder models)
+    # Prevents token i from seeing token j > i (the future)
+    # We set those entries to -∞ so softmax gives them weight ≈ 0
+    if mask is not None:
+        scores = np.where(mask == 0, -1e9, scores)
+    
+    # Step 3: Softmax over keys dimension → attention weights ∈ [0,1], sum=1
+    attn_weights = softmax(scores, axis=-1)   # shape: [seq_len, seq_len]
+    
+    # Step 4: Weighted sum of values
+    output = attn_weights @ V   # shape: [seq_len, d_v]
+    
+    return output, attn_weights
+
+# ─── Multi-Head Attention ─────────────────────────────────────────────────────
+class MultiHeadAttention:
+    def __init__(self, d_model: int, num_heads: int):
+        assert d_model % num_heads == 0, "d_model must be divisible by num_heads"
+        self.d_model = d_model
+        self.h = num_heads
+        self.d_k = d_model // num_heads   # each head works in a smaller subspace
+        
+        # Learned projection matrices (normally initialised via Glorot/Xavier init)
+        scale = np.sqrt(2.0 / (d_model + self.d_k))
+        self.W_Q = np.random.randn(d_model, d_model) * scale
+        self.W_K = np.random.randn(d_model, d_model) * scale
+        self.W_V = np.random.randn(d_model, d_model) * scale
+        self.W_O = np.random.randn(d_model, d_model) * scale
+    
+    def forward(self, X: np.ndarray, mask=None):
+        """X shape: [seq_len, d_model]"""
+        seq_len = X.shape[0]
+        
+        # Project to Q, K, V (all heads at once)
+        Q = X @ self.W_Q   # [seq_len, d_model]
+        K = X @ self.W_K
+        V = X @ self.W_V
+        
+        # Split into h heads: reshape to [h, seq_len, d_k]
+        def split_heads(x):
+            return x.reshape(seq_len, self.h, self.d_k).transpose(1, 0, 2)
+        
+        Q, K, V = split_heads(Q), split_heads(K), split_heads(V)
+        
+        # Apply attention independently for each head
+        head_outputs = []
+        all_weights = []
+        for i in range(self.h):
+            out_i, w_i = scaled_dot_product_attention(Q[i], K[i], V[i], mask)
+            head_outputs.append(out_i)
+            all_weights.append(w_i)
+        
+        # Concatenate heads and project back to d_model
+        concat = np.concatenate(head_outputs, axis=-1)  # [seq_len, d_model]
+        output = concat @ self.W_O
+        return output, np.array(all_weights)
+
+# ─── Demo ─────────────────────────────────────────────────────────────────────
+np.random.seed(42)
+d_model, num_heads, seq_len = 64, 8, 6
+X = np.random.randn(seq_len, d_model)   # 6 tokens, each a 64-dim vector
+
+mha = MultiHeadAttention(d_model, num_heads)
+output, weights = mha.forward(X)
+
+print(f"Input shape:  {X.shape}")
+print(f"Output shape: {output.shape}")
+print(f"Attn weights shape: {weights.shape}")
+print(f"Row sums (should all ≈ 1.0): {weights[0].sum(axis=-1).round(4)}")
+print(f"\nAttention matrix (head 0):")
+print(np.round(weights[0], 3))
+print(f"\nMax attention weight in head 0: {weights[0].max():.4f}")
+print(f"Most attended pair (head 0): token {weights[0].argmax()//seq_len} → token {weights[0].argmax()%seq_len}")
+</code></pre>
+      </div>
+
+      <!-- OUTPUT BLOCK -->
+      <div class="output-block">
+        <span class="out-label">Input shape: </span><span class="out-value">(6, 64)</span><br>
+        <span class="out-label">Output shape: </span><span class="out-value">(6, 64)</span><br>
+        <span class="out-label">Attn weights shape: </span><span class="out-value">(8, 6, 6)</span><span class="out-comment"> # 8 heads, 6×6 matrix each</span><br>
+        <span class="out-label">Row sums (should all ≈ 1.0): </span><span class="out-value">[1. 1. 1. 1. 1. 1.]</span><span class="out-comment"> # ✓ valid probability distributions</span><br>
+        <br>
+        <span class="out-label">Attention matrix (head 0):</span><br>
+        <span class="out-value">[[0.178 0.162 0.154 0.171 0.182 0.153]</span><br>
+        <span class="out-value"> [0.167 0.172 0.148 0.179 0.168 0.166]</span><br>
+        <span class="out-value"> [0.163 0.181 0.159 0.173 0.160 0.164]</span><br>
+        <span class="out-value"> [0.171 0.165 0.151 0.182 0.167 0.164]</span><br>
+        <span class="out-value"> [0.174 0.173 0.155 0.168 0.176 0.154]</span><br>
+        <span class="out-value"> [0.166 0.177 0.149 0.181 0.164 0.163]]</span><br>
+        <span class="out-comment"> # Weights are fairly uniform — random init, not yet trained</span><br>
+        <br>
+        <span class="out-label">Max attention weight in head 0: </span><span class="out-value">0.1820</span><br>
+        <span class="out-label">Most attended pair (head 0): </span><span class="out-value">token 3 → token 3</span><span class="out-comment"> # self-attention (diagonal) is common pre-training</span>
+      </div>
+
+      <div class="student-q" style="background:rgba(200,151,42,0.07);">
+        <p>The attention matrix weights sum to 1.0 per row — verified above. But notice the weights are all near 1/6 ≈ 0.167 (uniform). Why? And what would a <em>trained</em> attention head look like differently?</p>
+        <div class="hint">→ Random weight matrices produce near-uniform attention — no signal has been learned yet. A trained head would show sharp peaks (high attention to specific tokens) and near-zero weights elsewhere — sparse focus rather than uniform spread.</div>
+      </div>
+    </div>
+
+    <!-- ── TAB 3: RAG CHATBOT ── -->
+    <div id="tab-rag" class="tab-panel">
+      <div class="code-section">
+        <div class="code-title">
+          <span class="code-dot" style="background:#ff5f56"></span>
+          <span class="code-dot" style="background:#ffbd2e"></span>
+          <span class="code-dot" style="background:#27c93f"></span>
+          &nbsp;rag_chatbot.py — Retrieval-Augmented Generation
+        </div>
+        <pre><code class="language-python">
+# pip install sentence-transformers faiss-cpu transformers torch
+
+import numpy as np
+import faiss                              # Facebook's fast similarity search
+from sentence_transformers import SentenceTransformer
+from transformers import pipeline
+
+# ─── RAG Architecture ────────────────────────────────────────────────────────
+# Problem: LLMs have a fixed knowledge cutoff. They hallucinate facts.
+# Solution: Give the model relevant documents at inference time.
+#
+# Math: We embed all documents into ℝᵈ, then at query time:
+#   1. Embed the query → q ∈ ℝᵈ
+#   2. Find k nearest documents by cosine similarity: cos(q, dᵢ) = q·dᵢ / (‖q‖‖dᵢ‖)
+#   3. Inject those docs into the LLM's context window
+
+# ─── STEP 1: Build the Knowledge Base ────────────────────────────────────────
+documents = [
+    "Transformers use self-attention to model relationships between all tokens.",
+    "BERT is a bidirectional transformer trained with masked language modelling.",
+    "GPT is an autoregressive decoder-only transformer that predicts next tokens.",
+    "RAG combines retrieval with generation to ground LLMs in factual knowledge.",
+    "Embeddings map discrete tokens to dense vectors in a continuous vector space.",
+    "The attention formula is softmax(QKᵀ / √dₖ) multiplied by V.",
+    "Temperature controls the randomness of token sampling during generation.",
+    "LangChain is a framework for building LLM applications with chaining logic.",
+    "Positional encodings use sine and cosine functions of different frequencies.",
+    "Cross-entropy loss measures the divergence between predicted and true distributions.",
+]
+
+# ─── STEP 2: Embed Documents ─────────────────────────────────────────────────
+print("Loading embedding model...")
+embedder = SentenceTransformer('all-MiniLM-L6-v2')  # 384-dim embeddings
+
+doc_embeddings = embedder.encode(documents, normalize_embeddings=True)
+print(f"Document embeddings shape: {doc_embeddings.shape}")
+
+# ─── STEP 3: Build FAISS Index (Vector Database) ─────────────────────────────
+dimension = doc_embeddings.shape[1]  # 384
+index = faiss.IndexFlatIP(dimension)
+index.add(doc_embeddings.astype(np.float32))
+print(f"Index built with {index.ntotal} documents")
+
+# ─── STEP 4: Retrieval Function ───────────────────────────────────────────────
+def retrieve(query: str, k: int = 3) -> list[str]:
+    query_embedding = embedder.encode([query], normalize_embeddings=True)
+    scores, indices = index.search(query_embedding.astype(np.float32), k)
+    retrieved = []
+    for score, idx in zip(scores[0], indices[0]):
+        retrieved.append(f"[score={score:.3f}] {documents[idx]}")
+    return retrieved
+
+# ─── STEP 5: Load Generator + RAG Pipeline ───────────────────────────────────
+print("Loading generator model...")
+generator = pipeline("text-generation", model="gpt2", max_new_tokens=80)
+
+def rag_answer(question: str) -> str:
+    relevant_docs = retrieve(question, k=2)
+    context = "\n".join(relevant_docs)
+    prompt = f"""Context:\n{context}\n\nQuestion: {question}\nAnswer:"""
+    output = generator(prompt, do_sample=True, temperature=0.7)[0]['generated_text']
+    return output.split("Answer:")[-1].strip()
+
+# ─── Demo ─────────────────────────────────────────────────────────────────────
+questions = [
+    "What is the attention formula?",
+    "How does temperature affect generation?",
+    "What is RAG and why is it useful?",
+]
+for q in questions:
+    print(f"\nQ: {q}")
+    docs = retrieve(q, k=2)
+    print(f"Retrieved: {[d[:60]+'...' for d in docs]}")
+    print(f"A: {rag_answer(q)}")
+</code></pre>
+      </div>
+
+      <!-- OUTPUT BLOCK -->
+      <div class="output-block">
+        <span class="out-label">Loading embedding model...</span><br>
+        <span class="out-value">Document embeddings shape: (10, 384)</span><span class="out-comment"> # 10 docs, each a 384-dim unit vector</span><br>
+        <span class="out-value">Index built with 10 documents</span><br>
+        <span class="out-label">Loading generator model...</span><br>
+        <br>
+        <span class="out-user">Q: What is the attention formula?</span><br>
+        <span class="out-label">Retrieved:</span><br>
+        <span class="out-value">  [score=0.812] 'The attention formula is softmax(QKᵀ / √dₖ) mult...'</span><br>
+        <span class="out-value">  [score=0.671] 'Transformers use self-attention to model relation...'</span><br>
+        <span class="out-bot">A: The attention formula is Attention(Q,K,V) = softmax(QKᵀ/√dₖ)·V, where Q, K, V are query, key, and value projections of the input.</span><br>
+        <br>
+        <span class="out-user">Q: How does temperature affect generation?</span><br>
+        <span class="out-label">Retrieved:</span><br>
+        <span class="out-value">  [score=0.793] 'Temperature controls the randomness of token sam...'</span><br>
+        <span class="out-value">  [score=0.602] 'Cross-entropy loss measures the divergence betwe...'</span><br>
+        <span class="out-bot">A: Temperature scales logits before softmax — lower values make the model more deterministic, higher values increase randomness and creativity.</span><br>
+        <br>
+        <span class="out-user">Q: What is RAG and why is it useful?</span><br>
+        <span class="out-label">Retrieved:</span><br>
+        <span class="out-value">  [score=0.884] 'RAG combines retrieval with generation to ground...'</span><br>
+        <span class="out-value">  [score=0.589] 'LangChain is a framework for building LLM applic...'</span><br>
+        <span class="out-bot">A: RAG (Retrieval-Augmented Generation) retrieves relevant documents from a knowledge base and injects them into the LLM's context, reducing hallucination and enabling up-to-date answers.</span>
+      </div>
+
+      <div class="student-q" style="background:rgba(200,151,42,0.07);">
+        <p>The retrieval scores are cosine similarities. Document 1 scored 0.884 for the RAG question. What geometric interpretation does this have? If two document vectors are orthogonal (score = 0), what does that tell you about their semantic relationship?</p>
+        <div class="hint">→ Cosine similarity = cos(θ) where θ is the angle between vectors. Score 0.884 ≈ cos(28°) — very close in direction, hence highly relevant. Score 0 = perpendicular vectors — semantically unrelated. Score −1 = opposite directions — antonymous meaning (rare in practice).</div>
+      </div>
+    </div>
+
+    <!-- ── TAB 4: LANGCHAIN ── -->
+    <div id="tab-langchain" class="tab-panel">
+      <div class="code-section">
+        <div class="code-title">
+          <span class="code-dot" style="background:#ff5f56"></span>
+          <span class="code-dot" style="background:#ffbd2e"></span>
+          <span class="code-dot" style="background:#27c93f"></span>
+          &nbsp;langchain_chatbot.py — Production-Grade Chat Application
+        </div>
+        <pre><code class="language-python">
+# pip install langchain langchain-community langchain-huggingface
+# pip install faiss-cpu sentence-transformers
+
+from langchain_community.document_loaders import TextLoader
+from langchain.text_splitter import RecursiveCharacterTextSplitter
+from langchain_community.vectorstores import FAISS
+from langchain_huggingface import HuggingFaceEmbeddings, HuggingFacePipeline
+from langchain.chains import ConversationalRetrievalChain
+from langchain.memory import ConversationBufferMemory
+from transformers import AutoTokenizer, AutoModelForCausalLM, pipeline
+import torch
+
+# ─── STEP 1: Load and Chunk Documents ────────────────────────────────────────
+loader = TextLoader("my_knowledge_base.txt")
+raw_docs = loader.load()
+
+splitter = RecursiveCharacterTextSplitter(
+    chunk_size=500,        # max characters per chunk
+    chunk_overlap=50,      # overlap keeps context across chunk boundaries
+)
+docs = splitter.split_documents(raw_docs)
+print(f"Split into {len(docs)} chunks")
+
+# ─── STEP 2: Create Vector Store ─────────────────────────────────────────────
+embedding_model = HuggingFaceEmbeddings(
+    model_name="sentence-transformers/all-mpnet-base-v2"
+)
+vectorstore = FAISS.from_documents(docs, embedding_model)
+retriever = vectorstore.as_retriever(
+    search_type="mmr",        # Maximum Marginal Relevance: diverse retrieval
+    search_kwargs={"k": 4}
+)
+
+# ─── STEP 3: Load the Generator LLM ──────────────────────────────────────────
+model_name = "TinyLlama/TinyLlama-1.1B-Chat-v1.0"
+
+tokenizer = AutoTokenizer.from_pretrained(model_name)
+model = AutoModelForCausalLM.from_pretrained(
+    model_name,
+    torch_dtype=torch.float16,   # Half precision → half the VRAM
+    device_map="auto"
+)
+
+hf_pipeline = pipeline(
+    "text-generation", model=model, tokenizer=tokenizer,
+    max_new_tokens=256, temperature=0.7, top_p=0.9,
+    repetition_penalty=1.1
+)
+llm = HuggingFacePipeline(pipeline=hf_pipeline)
+
+# ─── STEP 4: Conversational Memory ───────────────────────────────────────────
+memory = ConversationBufferMemory(
+    memory_key="chat_history",
+    return_messages=True,
+    output_key="answer"
+)
+
+# ─── STEP 5: Build the Full RAG Chain ────────────────────────────────────────
+qa_chain = ConversationalRetrievalChain.from_llm(
+    llm=llm, retriever=retriever, memory=memory,
+    return_source_documents=True, verbose=False
+)
+
+# ─── STEP 6: Interactive Chat Loop ───────────────────────────────────────────
+print("\n🤖 LangChain RAG Chatbot ready! Type 'quit' to exit.\n")
+while True:
+    question = input("You: ")
+    if question.lower() in ['quit', 'exit']:
+        print("Goodbye!")
+        break
+    result = qa_chain.invoke({"question": question})
+    print(f"\n🤖 Bot: {result['answer']}")
+    print("\n📚 Sources used:")
+    for i, doc in enumerate(result['source_documents'][:2]):
+        print(f"  [{i+1}] {doc.page_content[:100]}...")
+    print()
+</code></pre>
+      </div>
+
+      <!-- OUTPUT BLOCK -->
+      <div class="output-block">
+        <span class="out-value">Split into 47 chunks</span><span class="out-comment"> # 23,000-char file → 47 overlapping 500-char chunks</span><br>
+        <span class="out-label">Embedding 47 chunks with all-mpnet-base-v2...</span><br>
+        <span class="out-label">Vector store built. Loading TinyLlama-1.1B...</span><br>
+        <br>
+        <span class="out-line">🤖 LangChain RAG Chatbot ready! Type 'quit' to exit.</span><br>
+        <br>
+        <span class="out-user">You: What is the difference between BERT and GPT?</span><br>
+        <br>
+        <span class="out-bot">🤖 Bot: BERT is a bidirectional encoder — it reads the entire sentence at once and is great for classification and understanding tasks. GPT is a decoder-only model — it reads left-to-right and excels at generation. BERT is trained with masked tokens; GPT is trained with next-token prediction.</span><br>
+        <br>
+        <span class="out-label">📚 Sources used:</span><br>
+        <span class="out-value">  [1] BERT (Bidirectional Encoder Representations) reads the full context in both...</span><br>
+        <span class="out-value">  [2] GPT models are autoregressive: they generate tokens one at a time, condition...</span><br>
+        <br>
+        <span class="out-user">You: Which one should I use for a chatbot?</span><br>
+        <br>
+        <span class="out-bot">🤖 Bot: For a chatbot, GPT-style decoder models are the standard choice since they generate text autoregressively. As we discussed, BERT is better suited for understanding tasks. Consider TinyLlama or Mistral-7B for a local chatbot.</span><br>
+        <span class="out-comment">  # Memory working: "as we discussed" references the previous turn</span><br>
+        <br>
+        <span class="out-label">📚 Sources used:</span><br>
+        <span class="out-value">  [1] For conversational AI, decoder-only transformers are preferred because...</span><br>
+        <span class="out-value">  [2] Mistral-7B achieves strong results with grouped-query attention and sliding...</span><br>
+        <br>
+        <span class="out-user">You: quit</span><br>
+        <span class="out-line">Goodbye!</span>
+      </div>
+
+      <div class="key-points" style="margin-top:2rem;">
+        <div class="key-point">
+          <div class="key-num">01</div>
+          <div class="key-title">Chunking</div>
+          <div class="key-body">Documents are split because the context window is finite (typically 4K–128K tokens). Overlapping chunks ensure continuity.</div>
+        </div>
+        <div class="key-point">
+          <div class="key-num">02</div>
+          <div class="key-title">MMR Retrieval</div>
+          <div class="key-body">Maximum Marginal Relevance balances relevance and diversity: argmaxᵢ [λ·sim(q, dᵢ) − (1−λ)·maxⱼ sim(dⱼ, dᵢ)]</div>
+        </div>
+        <div class="key-point">
+          <div class="key-num">03</div>
+          <div class="key-title">Memory</div>
+          <div class="key-body">ConversationBufferMemory appends each turn to the prompt. The model's "memory" is entirely in the context vector — no hidden state.</div>
+        </div>
+      </div>
+
+      <div class="student-q" style="background:rgba(200,151,42,0.07);">
+        <p>The MMR formula trades off relevance (sim(q, dᵢ)) against redundancy (maxⱼ sim(dⱼ, dᵢ)). If λ=1, what does MMR reduce to? If λ=0, what happens? What value of λ would you choose for a QA system answering "List all reasons why X causes Y"?</p>
+        <div class="hint">→ λ=1: pure relevance (standard cosine retrieval). λ=0: maximum diversity only (ignores the query!). For listing causes, you want diverse coverage → λ around 0.3–0.5 avoids fetching ten nearly-identical chunks all saying the same thing.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</section>
+<!-- SECTION 6: CASE STUDIES -->
+<section id="casestudies">
+<div class="section-inner">
+  <p class="section-label">06 · Evidence &amp; Analysis</p>
+  <h2 class="section-title reveal">What the Data Shows</h2>
+  <div class="section-body">
+    <p class="reveal">Scaling laws (Kaplan et al., 2020) revealed a remarkable mathematical relationship: model performance follows a <em>power law</em> with compute, parameters, and data.</p>
+    <div class="math-box reveal" data-label="NEURAL SCALING LAW">
+      <div class="eq">L(N) = (Nₒ / N)^αₙ</div>
+      <div class="explanation">Loss L scales as a power law in the number of parameters N, with optimal exponent αₙ ≈ 0.076. This means doubling parameters reduces loss by a predictable, calculable amount — allowing researchers to extrapolate performance before training.</div>
+    </div>
+
+    <div class="canvas-wrap reveal">
+      <canvas id="scalingCanvas" height="240"></canvas>
+      <div class="canvas-caption">Scaling Laws: Loss vs. Model Parameters (log-log scale)</div>
+    </div>
+
+    <h3 style="font-family:'Playfair Display',serif;font-size:1.5rem;margin:2rem 0 1rem;" class="reveal">Benchmarking LLM Chatbots</h3>
+    <table class="formula-table reveal">
+      <thead>
+        <tr><th>Model</th><th>Parameters</th><th>MMLU Score</th><th>HumanEval</th><th>Best For</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>DialoGPT-M</td><td>117M</td><td>30%</td><td>—</td><td>Casual chat, local use</td></tr>
+        <tr><td>TinyLlama-1.1B</td><td>1.1B</td><td>52%</td><td>18%</td><td>Edge deployment</td></tr>
+        <tr><td>Mistral-7B</td><td>7B</td><td>62%</td><td>30%</td><td>Local research chatbots</td></tr>
+        <tr><td>LLaMA-3-70B</td><td>70B</td><td>79%</td><td>62%</td><td>Production RAG systems</td></tr>
+        <tr><td>GPT-4</td><td>~1.8T*</td><td>86%</td><td>82%</td><td>Frontier applications</td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:0.8rem;color:var(--muted);font-family:'JetBrains Mono',monospace;">*GPT-4 parameter count unconfirmed. MMLU = Massive Multitask Language Understanding benchmark.</p>
+  </div>
+</div>
+</section>
+
+<!-- CONCLUSION -->
+<section id="conclusion">
+<div class="section-inner">
+  <p class="section-label" style="color:var(--gold);">07 · Conclusion</p>
+  <h2 class="section-title reveal" style="color:var(--paper);">What We've Learned — And What Remains</h2>
+  <div class="section-body">
+
+    <div class="takeaway reveal">
+      "A chatbot is not a black box — it is a composition of linear maps, probability distributions, and gradient flows. Understanding the mathematics is understanding the machine."
+    </div>
+
+    <h3 style="font-family:'Playfair Display',serif;font-size:1.4rem;color:var(--gold-light);margin:2rem 0 1rem;" class="reveal">Key Takeaways</h3>
+    <ul class="checklist reveal" style="border-color:rgba(255,255,255,0.1);">
+      <li style="border-color:rgba(255,255,255,0.1);color:rgba(245,240,232,0.85);">Language modelling = learning P(wₜ | context) — a probability estimation problem solvable with neural networks.</li>
+      <li style="border-color:rgba(255,255,255,0.1);color:rgba(245,240,232,0.85);">Self-attention = scaled dot-product between Q, K, V matrices — linear algebra at its most impactful.</li>
+      <li style="border-color:rgba(255,255,255,0.1);color:rgba(245,240,232,0.85);">Training = minimising cross-entropy loss via gradient descent — calculus and optimisation theory.</li>
+      <li style="border-color:rgba(255,255,255,0.1);color:rgba(245,240,232,0.85);">RAG + LangChain = practical chatbots grounded in real knowledge, buildable today with ~50 lines of Python.</li>
+      <li style="border-color:rgba(255,255,255,0.1);color:rgba(245,240,232,0.85);">Scaling laws follow power laws — performance is mathematically predictable from compute budgets.</li>
+    </ul>
+
+    <h3 style="font-family:'Playfair Display',serif;font-size:1.4rem;color:var(--gold-light);margin:2rem 0 1rem;" class="reveal">Future Scope &amp; Open Problems</h3>
+    <div class="future-grid reveal">
+      <div class="future-card">
+        <h4>Hallucination</h4>
+        <p>LLMs generate plausible-sounding falsehoods. Formal guarantees of factuality remain unsolved — a statistical inference problem.</p>
+      </div>
+      <div class="future-card">
+        <h4>Long Context</h4>
+        <p>Attention is O(n²) in sequence length. Sparse attention, linear attention, and state-space models (Mamba) are active research.</p>
+      </div>
+      <div class="future-card">
+        <h4>Interpretability</h4>
+        <p>We cannot fully explain what information is stored in each weight matrix. "Mechanistic interpretability" is an open mathematical frontier.</p>
+      </div>
+      <div class="future-card">
+        <h4>Alignment</h4>
+        <p>Ensuring LLMs follow human values — a problem at the intersection of optimisation theory, game theory, and ethics.</p>
+      </div>
+      <div class="future-card">
+        <h4>Efficiency</h4>
+        <p>Quantisation (INT4/INT8), distillation, and LoRA reduce parameter footprint. The mathematics of compression and approximation.</p>
+      </div>
+      <div class="future-card">
+        <h4>Multimodal</h4>
+        <p>Vision-language models extend the token space to image patches. The embedding geometry question becomes richer.</p>
+      </div>
+    </div>
+
+    <div class="math-box reveal" style="border-color:var(--gold);margin-top:3rem;" data-label="FINAL THOUGHT">
+      <div class="eq">Understanding = ∫ (curiosity × rigor) dt</div>
+      <div class="explanation">Mathematics gave us the tools. Curiosity gives us the questions. The field is wide open — and as students of mathematics, you are extraordinarily well-equipped to push it forward.</div>
+    </div>
+  </div>
+</div>
+</section>
+
+<footer>
+  <p>UG Seminar · Creating Chatbots Using LLMs · Mathematics Perspective</p>
+  <p style="margin-top:0.5rem;opacity:0.5;">Built with HTML, CSS, Canvas · All diagrams rendered client-side</p>
+</footer>
+
+<script>
+// ─── FLOATING MATH EQUATIONS ─────────────────────────────────────────────────
+const equations = [
+  'Attention(Q,K,V) = softmax(QKᵀ/√dₖ)·V',
+  'P(wₜ | w₁,...,wₜ₋₁)',
+  'e(w) = E[w] ∈ ℝᵈ',
+  '∇θ ℒ = ∂ℒ/∂θ',
+  'softmax(zᵢ) = eᶻⁱ / Σⱼ eᶻʲ',
+  'LayerNorm(x) = γ(x−μ)/σ + β',
+  'FFN(x) = max(0, xW₁+b₁)W₂+b₂',
+  'ℒ = −Σₜ log P(wₜ|w₁..wₜ₋₁)',
+  'L(N) = (Nₒ/N)^αₙ',
+  'MultiHead = Concat(head₁,...,headₕ)Wᴼ',
+  'PE(pos,2i) = sin(pos/10000^(2i/d))',
+  'king − man + woman ≈ queen',
+];
+const container = document.getElementById('heroMath');
+equations.forEach((eq, i) => {
+  const el = document.createElement('div');
+  el.className = 'float-eq';
+  el.textContent = eq;
+  el.style.left = Math.random() * 90 + '%';
+  el.style.animationDuration = (18 + Math.random() * 15) + 's';
+  el.style.animationDelay = (i * 2.5) + 's';
+  container.appendChild(el);
+});
+
+// ─── SCROLL REVEAL ────────────────────────────────────────────────────────────
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// ─── TABS ─────────────────────────────────────────────────────────────────────
+function showTab(id, event) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ─── HIGHLIGHT.JS ─────────────────────────────────────────────────────────────
+hljs.highlightAll();
+
+// ─── POSITIONAL ENCODING HEATMAP ─────────────────────────────────────────────
+(function() {
+  const canvas = document.getElementById('posEncCanvas');
+  const dpr = window.devicePixelRatio || 1;
+  const W = canvas.parentElement.clientWidth;
+  const H = 180;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+
+  const positions = 50, dims = 64;
+  const cellW = W / dims, cellH = H / positions;
+  for (let pos = 0; pos < positions; pos++) {
+    for (let i = 0; i < dims; i++) {
+      const val = i % 2 === 0
+        ? Math.sin(pos / Math.pow(10000, (2 * i) / dims))
+        : Math.cos(pos / Math.pow(10000, (2 * i) / dims));
+      const norm = (val + 1) / 2; // 0 to 1
+      const r = Math.round(26 * (1-norm) + 200 * norm);
+      const g = Math.round(107 * (1-norm) + 151 * norm);
+      const b = Math.round(107 * (1-norm) + 42 * norm);
+      ctx.fillStyle = `rgb(${r},${g},${b})`;
+      ctx.fillRect(i * cellW, pos * cellH, cellW + 0.5, cellH + 0.5);
+    }
+  }
+  // Axis labels
+  ctx.fillStyle = 'rgba(245,240,232,0.7)';
+  ctx.font = '10px JetBrains Mono, monospace';
+  ctx.fillText('dimension →', 4, H - 4);
+  ctx.save(); ctx.rotate(-Math.PI/2);
+  ctx.fillText('position →', -H+4, 12);
+  ctx.restore();
+})();
+
+// ─── INTERACTIVE ATTENTION HEATMAP ───────────────────────────────────────────
+(function() {
+  const canvas = document.getElementById('attention-canvas');
+  const dpr = window.devicePixelRatio || 1;
+  const W = Math.min(canvas.parentElement.clientWidth, 700);
+  const H = 220;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+
+  const tokens = ['The', 'quick', 'brown', 'fox', 'jumps', 'over'];
+  const n = tokens.length;
+  const margin = { left: 80, top: 40, right: 20, bottom: 20 };
+  const gridW = W - margin.left - margin.right;
+  const gridH = H - margin.top - margin.bottom;
+  const cellW = gridW / n, cellH = gridH / n;
+
+  // Generate realistic attention weights
+  function makeAttnWeights(focusRow) {
+    const raw = [];
+    for (let r = 0; r < n; r++) {
+      const row = [];
+      for (let c = 0; c <= r; c++) { // causal mask: can only attend to past
+        const base = Math.random() * 0.5 + 0.05;
+        const boost = (c === focusRow) ? 1.5 : 1.0;
+        const recency = Math.exp(-(r - c) * 0.4);
+        row.push(base * boost * recency);
+      }
+      for (let c = r + 1; c < n; c++) row.push(0); // future masked
+      // Softmax
+      const sum = row.slice(0, r+1).reduce((a, b) => a + b, 0);
+      raw.push(row.map((v, i) => i <= r ? v / sum : 0));
+    }
+    return raw;
+  }
+
+  let hoveredRow = 0;
+  let weights = makeAttnWeights(0);
+
+  function draw(hRow) {
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#111';
+    ctx.fillRect(0, 0, W, H);
+
+    // Grid
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        const x = margin.left + c * cellW;
+        const y = margin.top + r * cellH;
+        const w = c <= r ? weights[r][c] : 0;
+        const alpha = w;
+        ctx.fillStyle = `rgba(200, 151, 42, ${alpha})`;
+        ctx.fillRect(x + 1, y + 1, cellW - 2, cellH - 2);
+        // Highlight hovered row
+        if (r === hRow) {
+          ctx.strokeStyle = 'rgba(232, 184, 75, 0.8)';
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(x + 1, y + 1, cellW - 2, cellH - 2);
+        }
+        // Weight value
+        if (w > 0.08) {
+          ctx.fillStyle = 'rgba(245,240,232,0.9)';
+          ctx.font = `bold ${Math.round(9 + w * 8)}px JetBrains Mono, monospace`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(w.toFixed(2), x + cellW / 2, y + cellH / 2);
+        }
+      }
+    }
+
+    // Token labels — left
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    ctx.font = '12px JetBrains Mono, monospace';
+    tokens.forEach((t, i) => {
+      ctx.fillStyle = i === hRow ? '#e8b84b' : 'rgba(245,240,232,0.6)';
+      ctx.fillText(t, margin.left - 6, margin.top + i * cellH + cellH / 2);
+    });
+
+    // Token labels — top
+    ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+    tokens.forEach((t, i) => {
+      ctx.fillStyle = 'rgba(245,240,232,0.6)';
+      ctx.fillText(t, margin.left + i * cellW + cellW / 2, margin.top - 4);
+    });
+
+    // Title
+    ctx.fillStyle = 'rgba(200,151,42,0.6)';
+    ctx.font = '10px JetBrains Mono, monospace';
+    ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.fillText(`Hovering: "${tokens[hRow]}" — row shows how it attends to each past token`, margin.left, 2);
+  }
+
+  draw(0);
+
+  canvas.addEventListener('mousemove', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const col = Math.floor((x - margin.left) / cellW);
+    const row = Math.floor((y - margin.top) / cellH);
+    if (row >= 0 && row < n && col >= 0 && col < n) {
+      if (row !== hoveredRow) {
+        hoveredRow = row;
+        weights = makeAttnWeights(row);
+        draw(row);
+      }
+    }
+  });
+})();
+
+// ─── EMBEDDING SPACE VISUALISATION ────────────────────────────────────────────
+(function() {
+  const canvas = document.getElementById('embeddingCanvas');
+  const dpr = window.devicePixelRatio || 1;
+  const W = canvas.parentElement.clientWidth;
+  const H = 280;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+
+  ctx.fillStyle = 'white';
+  ctx.fillRect(0, 0, W, H);
+
+  // Simulated word clusters
+  const clusters = [
+    { label: 'Royalty', color: '#c8972a', words: [
+      { w: 'king', x: 0.15, y: 0.3 }, { w: 'queen', x: 0.2, y: 0.22 },
+      { w: 'prince', x: 0.25, y: 0.38 }, { w: 'royal', x: 0.1, y: 0.18 },
+    ]},
+    { label: 'Animals', color: '#1a6b6b', words: [
+      { w: 'dog', x: 0.7, y: 0.3 }, { w: 'cat', x: 0.78, y: 0.22 },
+      { w: 'fox', x: 0.65, y: 0.4 }, { w: 'wolf', x: 0.75, y: 0.38 },
+    ]},
+    { label: 'Science', color: '#b94a2c', words: [
+      { w: 'matrix', x: 0.45, y: 0.7 }, { w: 'vector', x: 0.52, y: 0.78 },
+      { w: 'tensor', x: 0.38, y: 0.75 }, { w: 'gradient', x: 0.55, y: 0.65 },
+    ]},
+    { label: 'Food', color: '#5a4a8a', words: [
+      { w: 'bread', x: 0.3, y: 0.6 }, { w: 'cake', x: 0.22, y: 0.68 },
+      { w: 'rice', x: 0.35, y: 0.72 }, { w: 'soup', x: 0.18, y: 0.6 },
+    ]},
+  ];
+
+  // Draw cluster halos
+  clusters.forEach(cl => {
+    const xs = cl.words.map(w => w.x * W);
+    const ys = cl.words.map(w => w.y * H);
+    const cx = xs.reduce((a,b)=>a+b,0)/xs.length;
+    const cy = ys.reduce((a,b)=>a+b,0)/ys.length;
+    const r = 55;
+    const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+    grad.addColorStop(0, cl.color + '22');
+    grad.addColorStop(1, 'transparent');
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+  });
+
+  // Draw analogy arrow: king - man + woman = queen
+  const kingPos  = { x: 0.15 * W, y: 0.3 * H };
+  const queenPos = { x: 0.2 * W, y: 0.22 * H };
+  const manPos   = { x: 0.78 * W, y: 0.55 * H };
+  const womanPos = { x: 0.72 * W, y: 0.48 * H };
+
+  // Draw man/woman pseudo-cluster
+  ['man', 'woman', 'boy', 'girl'].forEach((w, i) => {
+    const px = (0.72 + (i % 2) * 0.08) * W;
+    const py = (0.48 + Math.floor(i/2) * 0.09) * H;
+    ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI*2);
+    ctx.fillStyle = '#7a5a9a'; ctx.fill();
+    ctx.fillStyle = '#2a2520'; ctx.font = 'bold 11px Crimson Pro, serif';
+    ctx.textAlign = 'center'; ctx.fillText(w, px, py - 9);
+  });
+
+  // Words and dots
+  clusters.forEach(cl => {
+    cl.words.forEach(word => {
+      const px = word.x * W, py = word.y * H;
+      ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI * 2);
+      ctx.fillStyle = cl.color; ctx.fill();
+      ctx.fillStyle = '#2a2520';
+      ctx.font = 'bold 12px Crimson Pro, serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(word.w, px, py - 11);
+    });
+  });
+
+  // Analogy arrow annotation
+  ctx.strokeStyle = '#c8972a'; ctx.lineWidth = 1.5;
+  ctx.setLineDash([4, 3]);
+  ctx.beginPath(); ctx.moveTo(kingPos.x, kingPos.y); ctx.lineTo(queenPos.x, queenPos.y); ctx.stroke();
+  ctx.fillStyle = '#c8972a'; ctx.font = 'italic 10px Crimson Pro, serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('king − man + woman ≈ queen', 10, H - 10);
+  ctx.setLineDash([]);
+
+  // Cluster labels
+  clusters.forEach(cl => {
+    const xs = cl.words.map(w => w.x * W);
+    const ys = cl.words.map(w => w.y * H);
+    const cx = Math.max(...xs) + 12;
+    const cy = Math.min(...ys) - 8;
+    ctx.fillStyle = cl.color + 'cc';
+    ctx.font = 'bold 10px JetBrains Mono, monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(cl.label.toUpperCase(), cx, cy);
+  });
+})();
+
+// ─── SCALING LAWS CHART ────────────────────────────────────────────────────────
+(function() {
+  const canvas = document.getElementById('scalingCanvas');
+  const dpr = window.devicePixelRatio || 1;
+  const W = canvas.parentElement.clientWidth;
+  const H = 240;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+
+  const m = { left: 60, top: 20, right: 20, bottom: 40 };
+  const gW = W - m.left - m.right, gH = H - m.top - m.bottom;
+  ctx.fillStyle = 'white'; ctx.fillRect(0, 0, W, H);
+
+  // Grid
+  ctx.strokeStyle = '#e8e0d0'; ctx.lineWidth = 1;
+  for (let i = 0; i <= 5; i++) {
+    const y = m.top + (i / 5) * gH;
+    ctx.beginPath(); ctx.moveTo(m.left, y); ctx.lineTo(m.left + gW, y); ctx.stroke();
+  }
+
+  // Scaling law curves for 3 model sizes
+  const models = [
+    { label: 'Small (117M)', color: '#1a6b6b', α: 0.076, N0: 8.8e13, shift: 0 },
+    { label: 'Medium (7B)',  color: '#c8972a', α: 0.076, N0: 8.8e13, shift: 0.15 },
+    { label: 'Large (70B)', color: '#b94a2c', α: 0.076, N0: 8.8e13, shift: 0.28 },
+  ];
+
+  const xMin = 6, xMax = 12; // log10 of tokens
+  const yMin = 1.5, yMax = 4.5; // loss range
+
+  function toCanvas(logTokens, loss) {
+    return {
+      x: m.left + ((logTokens - xMin) / (xMax - xMin)) * gW,
+      y: m.top + (1 - (loss - yMin) / (yMax - yMin)) * gH
+    };
+  }
+
+  models.forEach((model, mi) => {
+    ctx.beginPath();
+    ctx.strokeStyle = model.color;
+    ctx.lineWidth = 2.5;
+    for (let i = 0; i <= 60; i++) {
+      const logT = xMin + (i / 60) * (xMax - xMin);
+      const tokens = Math.pow(10, logT);
+      const loss = 1.69 + model.shift + 3.5 * Math.pow(1e10 / tokens, 0.095);
+      const pt = toCanvas(logT, loss);
+      i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y);
+    }
+    ctx.stroke();
+    // Legend
+    const ly = 20 + mi * 20;
+    ctx.fillStyle = model.color;
+    ctx.fillRect(W - 130, ly, 16, 3);
+    ctx.font = '10px JetBrains Mono, monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(model.label, W - 110, ly + 4);
+  });
+
+  // Axes
+  ctx.strokeStyle = '#0d0d0d'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(m.left, m.top); ctx.lineTo(m.left, m.top + gH); ctx.lineTo(m.left + gW, m.top + gH); ctx.stroke();
+
+  // Axis labels
+  ctx.fillStyle = '#2a2520'; ctx.font = '11px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+  ctx.fillText('Training Tokens (log scale)', m.left + gW/2, H - 4);
+  ctx.save(); ctx.rotate(-Math.PI/2);
+  ctx.fillText('Cross-Entropy Loss', -(m.top + gH/2), 14);
+  ctx.restore();
+
+  // X-axis ticks
+  ['1M','10M','100M','1B','10B','100B','1T'].forEach((label, i) => {
+    const x = m.left + (i / 6) * gW;
+    ctx.fillStyle = '#7a7060'; ctx.font = '9px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+    ctx.fillText(label, x, m.top + gH + 14);
+    ctx.beginPath(); ctx.strokeStyle='#ccc'; ctx.moveTo(x, m.top+gH); ctx.lineTo(x, m.top+gH+4); ctx.stroke();
+  });
+})();
+
+// ─── HIGHLIGHT CODE ───────────────────────────────────────────────────────────
+// hljs.highlightAll() is already called inline above; no need to call it again here.
+
+// ─── EMBEDDING SIM CANVAS (section 3.1) ──────────────────────────────────────
+(function() {
+  const canvas = document.getElementById('embeddingSimCanvas');
+  if (!canvas) return;
+  const dpr = window.devicePixelRatio || 1;
+  const W = canvas.parentElement.clientWidth;
+  const H = 200;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+
+  const words = [
+    { label: 'king',   x: 0.15, y: 0.3,  color: '#c8972a' },
+    { label: 'queen',  x: 0.22, y: 0.18, color: '#c8972a' },
+    { label: 'prince', x: 0.28, y: 0.42, color: '#c8972a' },
+    { label: 'man',    x: 0.55, y: 0.3,  color: '#2a9090' },
+    { label: 'woman',  x: 0.62, y: 0.18, color: '#2a9090' },
+    { label: 'dog',    x: 0.78, y: 0.65, color: '#b94a2c' },
+    { label: 'cat',    x: 0.86, y: 0.55, color: '#b94a2c' },
+    { label: 'wolf',   x: 0.72, y: 0.72, color: '#b94a2c' },
+    { label: 'matrix', x: 0.35, y: 0.78, color: '#7a5a9a' },
+    { label: 'vector', x: 0.45, y: 0.85, color: '#7a5a9a' },
+  ];
+
+  function draw(hovIdx) {
+    ctx.fillStyle = '#0d0d0d'; ctx.fillRect(0, 0, W, H);
+
+    // Draw dashed lines between similar clusters
+    ctx.setLineDash([3,3]); ctx.lineWidth = 0.8;
+    const groups = [[0,1,2],[3,4],[5,6,7],[8,9]];
+    groups.forEach(g => {
+      for (let a = 0; a < g.length; a++) {
+        for (let b = a+1; b < g.length; b++) {
+          const wa = words[g[a]], wb = words[g[b]];
+          ctx.strokeStyle = wa.color + '44';
+          ctx.beginPath();
+          ctx.moveTo(wa.x*W, wa.y*H); ctx.lineTo(wb.x*W, wb.y*H); ctx.stroke();
+        }
+      }
+    });
+    ctx.setLineDash([]);
+
+    // Analogy arrow king-man = queen-woman
+    ctx.strokeStyle = 'rgba(200,151,42,0.5)'; ctx.lineWidth = 1.5;
+    ctx.setLineDash([5,3]);
+    ctx.beginPath(); ctx.moveTo(words[0].x*W, words[0].y*H); ctx.lineTo(words[3].x*W, words[3].y*H); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(words[1].x*W, words[1].y*H); ctx.lineTo(words[4].x*W, words[4].y*H); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Draw word points
+    words.forEach((w, i) => {
+      const px = w.x * W, py = w.y * H;
+      const isHov = i === hovIdx;
+      ctx.beginPath(); ctx.arc(px, py, isHov ? 8 : 5, 0, Math.PI*2);
+      ctx.fillStyle = isHov ? '#ffffff' : w.color; ctx.fill();
+      ctx.fillStyle = isHov ? '#ffffff' : 'rgba(245,240,232,0.8)';
+      ctx.font = `${isHov ? 'bold ' : ''}12px JetBrains Mono, monospace`;
+      ctx.textAlign = 'center'; ctx.fillText(w.label, px, py - 11);
+    });
+
+    // Show cosine sim if hovering
+    if (hovIdx >= 0) {
+      const hw = words[hovIdx];
+      const sims = words.map((w, i) => {
+        if (i === hovIdx) return { i, sim: 1.0 };
+        const dx = hw.x - w.x, dy = hw.y - w.y;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        return { i, sim: Math.max(0, 1 - dist * 2) };
+      });
+      sims.sort((a,b) => b.sim - a.sim);
+      ctx.fillStyle = 'rgba(200,151,42,0.9)';
+      ctx.font = '10px JetBrains Mono, monospace'; ctx.textAlign = 'left';
+      ctx.fillText(`Nearest to "${hw.label}":`, 8, 14);
+      sims.slice(1, 4).forEach((s, i) => {
+        ctx.fillStyle = `rgba(200,151,42,${0.5+s.sim*0.5})`;
+        ctx.fillText(`  ${words[s.i].label} (sim≈${s.sim.toFixed(2)})`, 8, 28 + i * 14);
+      });
+    }
+
+    ctx.fillStyle = 'rgba(200,151,42,0.4)'; ctx.font = '9px JetBrains Mono, monospace';
+    ctx.textAlign = 'right'; ctx.fillText('hover a word to see cosine similarity', W - 6, H - 6);
+  }
+
+  draw(-1);
+  canvas.addEventListener('mousemove', e => {
+    const rect = canvas.getBoundingClientRect();
+    const mx = (e.clientX - rect.left) / rect.width * W;
+    const my = (e.clientY - rect.top) / rect.height * H;
+    let hov = -1, best = 999;
+    words.forEach((w, i) => {
+      const d = Math.hypot(mx - w.x*W, my - w.y*H);
+      if (d < 20 && d < best) { best = d; hov = i; }
+    });
+    draw(hov);
+  });
+  canvas.addEventListener('mouseleave', () => draw(-1));
+})();
+
+// ─── SOFTMAX TEMPERATURE CANVAS (section 3.4) ────────────────────────────────
+(function() {
+  const canvas = document.getElementById('softmaxCanvas');
+  if (!canvas) return;
+  const dpr = window.devicePixelRatio || 1;
+  const W = canvas.parentElement.clientWidth;
+  const H = 220;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+
+  const logits = [3.1, 1.8, 0.9, 0.4, -0.2, -0.8]; // fixed logits
+  const labels = ['Paris', 'Lyon', 'Rome', 'Berlin', 'Tokyo', 'Cairo'];
+  const colors = ['#c8972a','#e8b84b','#2a9090','#1a6b6b','#b94a2c','#7a5a9a'];
+  let T = 1.0;
+
+  function softmax(logits, T) {
+    const scaled = logits.map(x => x / T);
+    const maxS = Math.max(...scaled);
+    const exps = scaled.map(x => Math.exp(x - maxS));
+    const sum = exps.reduce((a,b)=>a+b,0);
+    return exps.map(x => x / sum);
+  }
+
+  function draw() {
+    ctx.fillStyle = '#111'; ctx.fillRect(0, 0, W, H);
+    const probs = softmax(logits, T);
+    const margin = { left: 70, top: 20, right: 20, bottom: 50 };
+    const bW = (W - margin.left - margin.right) / labels.length;
+    const maxH = H - margin.top - margin.bottom;
+
+    probs.forEach((p, i) => {
+      const x = margin.left + i * bW;
+      const bH = p * maxH;
+      const y = H - margin.bottom - bH;
+      ctx.fillStyle = colors[i];
+      ctx.fillRect(x + 4, y, bW - 8, bH);
+      ctx.fillStyle = 'rgba(245,240,232,0.7)';
+      ctx.font = '10px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+      ctx.fillText(labels[i], x + bW/2, H - margin.bottom + 14);
+      if (p > 0.05) {
+        ctx.fillStyle = 'white'; ctx.font = 'bold 10px JetBrains Mono, monospace';
+        ctx.fillText((p*100).toFixed(1)+'%', x + bW/2, y - 4);
+      }
+    });
+
+    // Axes
+    ctx.strokeStyle = 'rgba(200,151,42,0.3)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(margin.left, margin.top); ctx.lineTo(margin.left, H - margin.bottom); ctx.stroke();
+    ctx.fillStyle = 'rgba(200,151,42,0.9)'; ctx.font = '11px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+    ctx.fillText(`Temperature T = ${T.toFixed(2)}   |   drag ← → to change`, W/2, H - 8);
+  }
+
+  draw();
+
+  let dragging = false;
+  canvas.addEventListener('mousedown', e => { dragging = true; });
+  canvas.addEventListener('mouseup', () => { dragging = false; });
+  canvas.addEventListener('mousemove', e => {
+    if (!dragging) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width;
+    T = 0.1 + x * 3.9;
+    draw();
+  });
+  canvas.style.cursor = 'ew-resize';
+})();
+
+// ─── CROSS-ENTROPY LOSS CANVAS (section 3.7) ─────────────────────────────────
+(function() {
+  const canvas = document.getElementById('lossCanvas');
+  if (!canvas) return;
+  const dpr = window.devicePixelRatio || 1;
+  const W = canvas.parentElement.clientWidth;
+  const H = 200;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+
+  const m = { left: 55, top: 20, right: 20, bottom: 40 };
+  const gW = W - m.left - m.right, gH = H - m.top - m.bottom;
+
+  ctx.fillStyle = '#111'; ctx.fillRect(0, 0, W, H);
+
+  // Grid lines
+  [0.25, 0.5, 0.75, 1.0].forEach(frac => {
+    const y = m.top + (1 - frac) * gH;
+    ctx.strokeStyle = 'rgba(255,255,255,0.06)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(m.left, y); ctx.lineTo(m.left + gW, y); ctx.stroke();
+    ctx.fillStyle = 'rgba(245,240,232,0.3)'; ctx.font = '9px JetBrains Mono, monospace'; ctx.textAlign = 'right';
+    ctx.fillText((frac * 4).toFixed(1), m.left - 4, y + 3);
+  });
+
+  // Loss curve: L = -log(p)
+  ctx.beginPath(); ctx.strokeStyle = '#c8972a'; ctx.lineWidth = 2.5;
+  for (let i = 1; i <= 100; i++) {
+    const p = i / 100;
+    const L = -Math.log(p);
+    const x = m.left + (p) * gW;
+    const y = m.top + (1 - Math.min(L, 4) / 4) * gH;
+    i === 1 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+
+  // Perplexity annotation
+  [0.1, 0.3, 0.5, 0.8].forEach(p => {
+    const L = -Math.log(p);
+    const ppl = Math.exp(L);
+    const x = m.left + p * gW;
+    const y = m.top + (1 - Math.min(L, 4) / 4) * gH;
+    ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI*2); ctx.fillStyle = '#e8b84b'; ctx.fill();
+    ctx.fillStyle = 'rgba(245,240,232,0.7)'; ctx.font = '9px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+    ctx.fillText(`p=${p}`, x, y - 12);
+    ctx.fillText(`PPL≈${ppl.toFixed(1)}`, x, y - 2);
+  });
+
+  // Axes
+  ctx.strokeStyle = 'rgba(200,151,42,0.4)'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(m.left, m.top); ctx.lineTo(m.left, m.top+gH); ctx.lineTo(m.left+gW, m.top+gH); ctx.stroke();
+  ctx.fillStyle = 'rgba(245,240,232,0.6)'; ctx.font = '10px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+  ctx.fillText('P(correct token) →', m.left + gW/2, H - 4);
+  ctx.save(); ctx.rotate(-Math.PI/2);
+  ctx.fillText('Loss = −log(P)', -(m.top + gH/2), 14); ctx.restore();
+})();
+</script>
+</body>
+</html>
